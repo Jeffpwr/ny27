@@ -1,0 +1,2629 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d1f">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Собери Новый Год 2027 — уютная новогодняя ритм-игра в стиле VHS и раннего PS1: лови звёздочки и снежинки в такт lo-fi биту, зажигай ёлку и собирай комбо.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Собери Новый Год 2027 — ритм-игра">
+<meta property="og:description" content="Четыре дорожки, тёплый lo-fi бит и ёлка, которая зажигается от твоего комбо. Раунд на минуту или бесконечный дзен.">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<title>Собери Новый Год 2027 — ритм-игра</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090d1f'/%3E%3Cpath d='M16 4l3 8 8 .3-6.3 5 2.2 8.2L16 21.4 9.1 25.5l2.2-8.2L5 12.3 13 12z' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============ 01. ОСНОВА ============ */
+:root{
+  --bg:#090d1f; --bg-deep:#060916; --bg-soft:#0f1735;
+  --ink:#f5f1e7; --ink-soft:#c7d1e8; --muted:#8fa1c4;
+  --ice:#7dd3fc; --ice-bright:#bae6fd; --ice-deep:#38bdf8;
+  --amber:#fbbf24; --amber-soft:#fde68a; --amber-deep:#f59e0b;
+  --rose:#f43f5e; --rose-soft:#fda4af; --rose-deep:#be123c;
+  --line:rgba(125,211,252,.2); --line-soft:rgba(125,211,252,.1);
+  --font-display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-pixel:'Press Start 2P','Courier New',monospace;
+  --font-term:'VT323','Courier New',monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-back:cubic-bezier(.34,1.56,.64,1);
+  --radius:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#060916}
+html,body{margin:0;padding:0;min-height:100%;touch-action:manipulation}
+body{
+  background:#090d1f;color:var(--ink);
+  font-family:var(--font-display);font-size:16px;line-height:1.5;font-weight:500;
+  overflow-x:hidden;overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 55% at 78% 4%,rgba(45,92,168,.36),transparent 66%),
+    radial-gradient(ellipse 55% 45% at 4% 55%,rgba(244,63,94,.09),transparent 70%),
+    radial-gradient(ellipse 62% 52% at 90% 90%,rgba(251,191,36,.08),transparent 72%),
+    linear-gradient(180deg,#090d1f 0%,#0a1028 55%,#070b1c 100%);
+}
+button{font:inherit;color:inherit}
+a{color:inherit}
+img,svg,canvas{display:block}
+::selection{background:rgba(251,191,36,.35);color:#fff}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ============ 02. ФОН И ФАКТУРА ============ */
+.app{
+  --warmth:0;
+  position:relative;z-index:1;isolation:isolate;
+  width:100%;max-width:1320px;min-height:100vh;min-height:100svh;margin:0 auto;
+  display:flex;flex-direction:column;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background:transparent;
+}
+.bg-snow{position:fixed;inset:0;z-index:-2;width:100%;height:100%;pointer-events:none}
+.bg-stars{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.75;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 14%,rgba(253,230,138,.8),transparent 60%),
+    radial-gradient(1.5px 1.5px at 22% 32%,rgba(186,230,253,.7),transparent 60%),
+    radial-gradient(1px 1px at 36% 9%,rgba(255,255,255,.7),transparent 60%),
+    radial-gradient(2px 2px at 54% 20%,rgba(186,230,253,.6),transparent 60%),
+    radial-gradient(1.5px 1.5px at 68% 7%,rgba(253,230,138,.7),transparent 60%),
+    radial-gradient(1px 1px at 81% 26%,rgba(255,255,255,.6),transparent 60%),
+    radial-gradient(1.5px 1.5px at 93% 12%,rgba(186,230,253,.7),transparent 60%),
+    radial-gradient(1px 1px at 12% 72%,rgba(255,255,255,.5),transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 66%,rgba(253,230,138,.6),transparent 60%),
+    radial-gradient(1px 1px at 46% 86%,rgba(186,230,253,.5),transparent 60%);
+}
+.bg-warm{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 85% 65% at 50% 88%,rgba(251,191,36,.34),rgba(244,63,94,.08) 48%,transparent 74%);
+  opacity:calc(var(--warmth,0) * .42);transition:opacity 1s ease;
+}
+.fx-grain{
+  position:fixed;inset:0;z-index:70;pointer-events:none;opacity:.075;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+.fx-scan{
+  position:fixed;inset:0;z-index:69;pointer-events:none;opacity:.22;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.55) 0 1px,transparent 1px 3px);
+}
+.fx-vignette{
+  position:fixed;inset:0;z-index:68;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(2,4,12,.62) 100%);
+}
+
+/* ============ 03. ВЕРХНЯЯ ПАНЕЛЬ ============ */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;min-height:38px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-star{color:var(--amber);font-size:17px;line-height:1;text-shadow:0 0 12px rgba(251,191,36,.8);flex:0 0 auto;animation:softBeat 3.2s ease-in-out infinite}
+.brand-name{font-family:var(--font-pixel);font-size:11px;line-height:1.25;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-name b{color:var(--amber);font-weight:400}
+.brand-sub{font-family:var(--font-term);font-size:17px;line-height:1;color:#7890bb;letter-spacing:.02em;white-space:nowrap;transform:translateY(1px)}
+.top-right{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.bpm-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:99px;
+  border:1px solid rgba(125,211,252,.2);background:rgba(8,14,34,.6);
+  font-family:var(--font-pixel);font-size:6.5px;letter-spacing:.06em;color:#9db4d8;white-space:nowrap;
+}
+.bpm-chip i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);animation:softBeat 2.1s ease-in-out infinite}
+.icon-btn{
+  width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(125,211,252,.26);background:rgba(8,14,34,.66);color:var(--ice);
+  font-size:16px;cursor:pointer;touch-action:manipulation;transition:background .2s,border-color .2s,color .2s,transform .15s;
+}
+.icon-btn:hover{background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.5);color:#fff}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn[aria-pressed="true"]{color:#6f82a8;border-color:rgba(125,211,252,.14);text-decoration:line-through}
+
+/* ============ 04. КОМПОНОВКА СЦЕНЫ ============ */
+.machine{
+  flex:1 1 auto;width:100%;max-width:1000px;margin:0 auto;
+  display:grid;align-items:center;align-content:center;justify-content:center;
+  grid-template-columns:minmax(160px,204px) minmax(0,1fr);
+  grid-template-areas:"hud hud" "side crt" "side tape";
+  gap:12px 24px;
+}
+.hud{
+  grid-area:hud;display:flex;align-items:stretch;gap:8px;
+  padding:8px 10px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(14,24,54,.82),rgba(7,12,30,.82));
+  border:1px solid rgba(125,211,252,.18);
+  box-shadow:0 14px 34px -22px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.stat{
+  position:relative;flex:1 1 0;min-width:0;padding:5px 10px 6px;border-radius:11px;
+  background:rgba(5,9,24,.55);border:1px solid rgba(125,211,252,.1);
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
+}
+.stat-label{font-family:var(--font-pixel);font-size:6px;line-height:1.6;letter-spacing:.09em;color:#7f95be;text-transform:uppercase;white-space:nowrap}
+.stat-val{font-family:var(--font-term);font-size:clamp(24px,2.7vw,34px);line-height:.9;color:#f6f1e4;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat-score .stat-val{color:var(--amber-soft);text-shadow:0 0 16px rgba(251,191,36,.35)}
+.stat-combo{flex:0 0 auto;min-width:104px;flex-direction:row;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap}
+.stat-combo .stat-label{flex:1 0 100%;text-align:center}
+.stat-combo .stat-val{color:var(--ice);text-shadow:0 0 14px rgba(125,211,252,.45);min-width:1.2em;text-align:right}
+.stat-combo.is-hot .stat-val{color:var(--amber);text-shadow:0 0 18px rgba(251,191,36,.7)}
+.combo-x{font-family:var(--font-term);font-size:20px;line-height:.9;color:#7f95be}
+.stat-acc{flex:0 0 auto;min-width:116px}
+.stat-acc .stat-val{font-size:clamp(20px,2.2vw,27px);color:#dbeafe}
+.hud-actions{display:flex;align-items:center;flex:0 0 auto}
+.btn-mini{
+  min-height:36px;padding:8px 13px;border-radius:11px;font-family:var(--font-pixel);font-size:6px;line-height:1.6;
+  letter-spacing:.05em;text-transform:uppercase;color:#ffd9df;background:rgba(244,63,94,.12);
+  border:1px solid rgba(244,63,94,.4);cursor:pointer;touch-action:manipulation;transition:background .2s,border-color .2s;
+}
+.btn-mini:hover{background:rgba(244,63,94,.22);border-color:rgba(244,63,94,.7)}
+
+/* ============ 05. ЁЛКА ============ */
+.side{
+  grid-area:side;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  align-self:stretch;padding:10px 6px;min-width:0;
+}
+.tree{width:100%;max-width:186px;margin:0 auto;position:relative}
+.tree svg{width:100%;height:auto;overflow:visible}
+.tree .g1,.tree .g2,.tree .g3,.tree .g4,.tree .star-on,.tree .star-rays{opacity:0;transition:opacity .55s ease}
+.tree .lt{filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor)}
+.tree .orn{filter:drop-shadow(0 0 5px rgba(251,191,36,.45))}
+.tree .spark{opacity:0;transition:opacity .6s ease;animation:twinkle 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.tree .star-shape{fill:#17324a;stroke:#3f6e91;stroke-width:2;transition:fill .55s ease,stroke .55s ease,filter .55s ease}
+.tree .star-on{filter:drop-shadow(0 0 6px #fbbf24) drop-shadow(0 0 18px rgba(251,191,36,.75))}
+.tree .tree-halo{opacity:.04;transition:opacity .6s ease}
+.tree[data-tier="1"] .g1{opacity:1}
+.tree[data-tier="1"] .tree-halo{opacity:.1}
+.tree[data-tier="2"] .g1,.tree[data-tier="2"] .g2{opacity:1}
+.tree[data-tier="2"] .tree-halo{opacity:.2}
+.tree[data-tier="3"] .g1,.tree[data-tier="3"] .g2,.tree[data-tier="3"] .g3{opacity:1}
+.tree[data-tier="3"] .tree-halo{opacity:.34}
+.tree[data-tier="4"] .g1,.tree[data-tier="4"] .g2,.tree[data-tier="4"] .g3,.tree[data-tier="4"] .g4{opacity:1}
+.tree[data-tier="4"] .tree-halo{opacity:.58}
+.tree[data-tier="4"] .star-on{opacity:1}
+.tree[data-tier="4"] .spark{opacity:.95}
+.tree[data-tier="4"] .star-shape{fill:#fbbf24;stroke:#fde68a;filter:drop-shadow(0 0 7px #fbbf24) drop-shadow(0 0 16px rgba(251,191,36,.8))}
+.tree[data-tier="4"] .star-rays{opacity:.9;animation:starPulse 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.tree-info{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.tree-title{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#e9e4d4}
+.tree-desc{font-size:11px;line-height:1.4;color:#8ea2c8;max-width:170px;min-height:2.8em}
+.tier-dots{display:flex;gap:5px;margin-top:2px}
+.tier-dots i{width:18px;height:5px;border-radius:99px;background:rgba(125,211,252,.16);transition:background .4s ease,box-shadow .4s ease}
+.side[data-tier="1"] .tier-dots i:nth-child(1),
+.side[data-tier="2"] .tier-dots i:nth-child(-n+2),
+.side[data-tier="3"] .tier-dots i:nth-child(-n+3),
+.side[data-tier="4"] .tier-dots i:nth-child(-n+4){
+  background:linear-gradient(90deg,var(--amber),var(--amber-soft));box-shadow:0 0 10px rgba(251,191,36,.65);
+}
+
+/* ============ 06. CRT-СЦЕНА ============ */
+.crt{grid-area:crt;position:relative;min-width:0}
+.crt-bezel{
+  position:relative;padding:9px 11px 7px;border-radius:24px;
+  background:linear-gradient(160deg,#1c2c5a 0%,#101b40 42%,#070c22 100%);
+  border:1px solid rgba(125,211,252,.24);
+  box-shadow:0 28px 60px -26px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 6px rgba(0,0,0,.5);
+}
+.crt-bezel::after{
+  content:"";position:absolute;inset:-2px;border-radius:26px;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 60%,rgba(251,191,36,.75),rgba(244,63,94,.25) 50%,transparent 75%);
+  filter:blur(26px);opacity:calc(var(--warmth,0) * .55);transition:opacity .8s ease;
+}
+.crt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 6px;font-family:var(--font-pixel);font-size:6px;line-height:1.4;letter-spacing:.08em;color:#7f97c4;text-transform:uppercase}
+.crt-recs{display:inline-flex;gap:4px}
+.crt-recs i{width:5px;height:5px;border-radius:50%;background:rgba(125,211,252,.25)}
+.crt-recs i:nth-child(1){background:var(--rose);box-shadow:0 0 7px rgba(244,63,94,.8);animation:softBeat 2.4s ease-in-out infinite}
+.crt-screen{
+  --hit-bottom:74px;
+  position:relative;height:clamp(390px,54svh,560px);border-radius:16px;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(ellipse 80% 62% at 50% 24%,rgba(38,78,150,.42),transparent 70%),
+    radial-gradient(ellipse 90% 50% at 50% 100%,rgba(16,40,86,.65),transparent 75%),
+    linear-gradient(180deg,#0c1738 0%,#091129 52%,#060a1c 100%);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.65),inset 0 0 54px rgba(0,0,0,.6);
+  transition:box-shadow .6s ease;
+}
+.crt-screen::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:16px;box-shadow:inset 0 0 64px rgba(0,0,0,.72),inset 0 0 12px rgba(0,0,0,.6)}
+.crt-grid{
+  position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(125,211,252,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.05) 1px,transparent 1px);
+  background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 25%,transparent 82%);
+  mask-image:radial-gradient(ellipse at 50% 45%,#000 25%,transparent 82%);
+}
+.crt-warm{
+  position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 102%,rgba(251,191,36,.62),rgba(244,63,94,.16) 46%,transparent 76%);
+  opacity:calc(var(--warmth,0) * .46);transition:opacity .7s ease;
+}
+.playfield{
+  position:absolute;inset:0;z-index:2;display:flex;overflow:hidden;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;
+}
+.lane{
+  --lc:#7dd3fc;
+  position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:9px;border-right:1px dashed rgba(125,211,252,.11);
+  background:linear-gradient(180deg,rgba(125,211,252,.015),rgba(125,211,252,.05));
+}
+.lane:last-child{border-right:0}
+.lane[data-lane="0"]{--lc:#fbbf24;background:linear-gradient(180deg,rgba(251,191,36,.02),rgba(251,191,36,.055))}
+.lane[data-lane="1"]{--lc:#7dd3fc;background:linear-gradient(180deg,rgba(125,211,252,.02),rgba(125,211,252,.06))}
+.lane[data-lane="2"]{--lc:#f43f5e;background:linear-gradient(180deg,rgba(244,63,94,.025),rgba(244,63,94,.06))}
+.lane[data-lane="3"]{--lc:#fde68a;background:linear-gradient(180deg,rgba(253,230,138,.02),rgba(253,230,138,.055))}
+.lane.is-down{background:linear-gradient(180deg,transparent 15%,color-mix(in srgb,var(--lc) 16%,transparent))}
+.lane-hit{
+  position:absolute;left:50%;bottom:var(--hit-bottom);width:42px;height:42px;z-index:1;
+  transform:translate(-50%,50%) rotate(45deg);border-radius:11px;
+  border:2px solid var(--lc);background:rgba(7,12,30,.72);
+  box-shadow:0 0 16px -6px var(--lc),inset 0 0 12px rgba(0,0,0,.6);
+  transition:transform .1s ease,background .12s ease,box-shadow .14s ease,border-color .12s ease;
+  pointer-events:none;
+}
+.lane-hit::after{
+  content:"";position:absolute;inset:13px;border-radius:4px;background:var(--lc);opacity:.55;
+  transition:opacity .12s ease,transform .12s ease;
+}
+.lane.is-down .lane-hit,.lane-hit.is-down{
+  transform:translate(-50%,50%) rotate(45deg) scale(1.17);background:rgba(20,34,68,.92);
+  box-shadow:0 0 0 3px rgba(255,255,255,.22),0 0 26px 2px var(--lc),inset 0 0 18px rgba(255,255,255,.32);
+  border-color:#fff;
+}
+.lane.is-down .lane-hit::after{opacity:1;transform:scale(1.25)}
+.lane-hit.is-perfect{background:rgba(251,191,36,.35);box-shadow:0 0 0 4px rgba(251,191,36,.28),0 0 34px 6px #fbbf24}
+.lane-hit.is-good{background:rgba(125,211,252,.3);box-shadow:0 0 0 4px rgba(125,211,252,.24),0 0 30px 4px #7dd3fc}
+.lane-hit.is-miss{border-color:var(--rose);box-shadow:0 0 24px 2px rgba(244,63,94,.8);background:rgba(80,14,32,.65)}
+.hit-line{
+  position:absolute;left:0;right:0;bottom:var(--hit-bottom);height:3px;z-index:1;pointer-events:none;
+  transform:translateY(50%);
+  background:linear-gradient(90deg,transparent,rgba(125,211,252,.45) 7%,#7dd3fc 28%,#fde68a 50%,#7dd3fc 72%,rgba(125,211,252,.45) 93%,transparent);
+  box-shadow:0 0 12px rgba(125,211,252,.9),0 0 28px rgba(125,211,252,.45);
+  animation:hitPulse 2.6s ease-in-out infinite;
+}
+.keycap{
+  position:relative;z-index:4;display:inline-flex;align-items:center;gap:7px;
+  padding:7px 12px;border-radius:9px;pointer-events:none;
+  border:1px solid rgba(125,211,252,.28);background:rgba(5,10,26,.78);
+  font-family:var(--font-pixel);font-size:8px;line-height:1;color:#d6e6ff;
+  box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .08s ease,box-shadow .1s ease,background .12s ease,border-color .12s ease,color .12s ease;
+}
+.keycap b{font-weight:400}
+.keycap i{font-style:normal;font-family:var(--font-term);font-size:17px;line-height:.7;color:#8fb8e6}
+.lane.is-down .keycap{
+  transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.5),0 0 18px -4px var(--lc),inset 0 1px 0 rgba(255,255,255,.12);
+  border-color:var(--lc);background:rgba(20,34,68,.95);color:#fff;
+}
+.lane.is-down .keycap i{color:#fff}
+.playfield canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.crt-scan{
+  position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 1px,transparent 1px 3px);
+}
+.crt-flicker{
+  position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,rgba(186,230,253,.06),transparent 28%,transparent 72%,rgba(125,211,252,.05));
+  opacity:.6;animation:crtFlicker 5.5s steps(1) infinite;
+}
+.crt-miss{
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 60%,transparent 42%,rgba(244,63,94,.28) 100%);
+  box-shadow:inset 0 0 80px rgba(244,63,94,.6);transition:opacity .28s ease;
+}
+.crt-screen.is-miss .crt-miss{opacity:1;transition:opacity .04s linear}
+.crt-screen.is-shake{animation:screenShake .34s cubic-bezier(.36,.07,.19,.97)}
+.crt-idle{
+  position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;
+  padding:12px 14px;font-family:var(--font-term);font-size:18px;line-height:1;color:rgba(226,240,255,.8);
+  text-shadow:0 0 8px rgba(125,211,252,.7),1px 1px 0 rgba(0,0,0,.6);transition:opacity .3s ease;
+}
+.app.is-playing .crt-idle{opacity:0}
+.crt-idle .idle-tag{letter-spacing:.05em}
+.app.is-playing .crt-idle .idle-tag::before{content:"● "}
+.crt-countdown{
+  position:absolute;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  opacity:0;visibility:hidden;transition:opacity .2s ease;
+}
+.crt-countdown.is-on{opacity:1;visibility:visible}
+.count-num{font-family:var(--font-term);font-size:clamp(84px,13vw,132px);line-height:.82;color:var(--amber-soft);text-shadow:0 0 28px rgba(251,191,36,.75),0 0 60px rgba(244,63,94,.35)}
+.count-num.pop{animation:countPop .55s var(--ease-out)}
+.count-label{font-family:var(--font-pixel);font-size:8px;letter-spacing:.14em;color:#d6e6ff;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.count-keys{font-family:var(--font-pixel);font-size:6px;letter-spacing:.1em;color:#8fa6ce;text-transform:uppercase}
+.judge{
+  position:absolute;left:50%;bottom:calc(var(--hit-bottom) + 62px);z-index:4;pointer-events:none;
+  transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+  opacity:0;white-space:nowrap;
+}
+.judge.is-on{animation:judgePop .62s var(--ease-out) forwards}
+.judge-main{font-family:var(--font-pixel);font-size:clamp(9px,1.4vw,13px);line-height:1.2;letter-spacing:.06em;color:var(--amber-soft);text-shadow:0 0 16px rgba(251,191,36,.85),0 2px 0 rgba(0,0,0,.55)}
+.judge-sub{font-family:var(--font-display);font-size:11px;font-weight:800;letter-spacing:.04em;color:#dbeafe;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.judge.is-perfect .judge-main{color:#fde68a}
+.judge.is-good .judge-main{color:var(--ice);text-shadow:0 0 16px rgba(125,211,252,.85),0 2px 0 rgba(0,0,0,.55)}
+.judge.is-miss .judge-main{color:var(--rose-soft);text-shadow:0 0 16px rgba(244,63,94,.85),0 2px 0 rgba(0,0,0,.55)}
+.judge.is-miss .judge-sub{color:#fecdd3}
+.crt-bottom{display:flex;align-items:center;gap:10px;padding:6px 8px 0;font-family:var(--font-pixel);font-size:6px;letter-spacing:.07em;color:#6e85b0;text-transform:uppercase}
+.crt-knobs{display:inline-flex;gap:5px}
+.crt-knobs i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b6394,#1b2a50 60%,#0a1128);border:1px solid rgba(125,211,252,.25);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.crt-slot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crt-speaker{display:inline-flex;gap:3px;margin-left:auto}
+.crt-speaker i{width:5px;height:3px;border-radius:1px;background:rgba(125,211,252,.22)}
+.crt-led{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);flex:0 0 auto;transition:background .3s,box-shadow .3s}
+.app.is-playing .crt-led{background:var(--rose);box-shadow:0 0 10px var(--rose);animation:softBeat 1.5s ease-in-out infinite}
+
+/* ============ 07. VHS-ПЛЁНКА / ПРОГРЕСС ============ */
+.tape{
+  grid-area:tape;display:flex;align-items:center;gap:12px;min-width:0;
+  padding:8px 12px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(12,21,48,.82),rgba(6,10,26,.86));
+  border:1px solid rgba(125,211,252,.18);
+  box-shadow:0 14px 30px -22px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.tape-reels{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.reel{
+  position:relative;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#0a1128 0 20%,#1d2d58 21% 55%,#2f4a86 56% 100%);
+  border:1px solid rgba(125,211,252,.32);box-shadow:inset 0 0 0 2px rgba(4,8,20,.55);
+}
+.reel::before,.reel::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;border-radius:2px;background:rgba(186,230,253,.75)}
+.reel::after{transform:rotate(60deg)}
+.reel i{position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;border-radius:2px;background:rgba(186,230,253,.75);transform:rotate(-60deg)}
+.app.is-playing .reel{animation:reelSpin 2.2s linear infinite}
+.tape-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.tape-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--font-pixel);font-size:5.5px;line-height:1.5;letter-spacing:.07em;color:#7e94bd;text-transform:uppercase;white-space:nowrap}
+.tape-meta span:last-child{color:var(--amber-soft);overflow:hidden;text-overflow:ellipsis}
+.tape-track{
+  position:relative;height:12px;border-radius:5px;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,rgba(125,211,252,.18) 0 5px,transparent 5px 11px),
+    linear-gradient(180deg,#0a1430,#060b1d);
+  border:1px solid rgba(125,211,252,.22);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.7);
+}
+.tape-fill{
+  position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(125,211,252,.85),#fbbf24 55%,#f43f5e);
+  box-shadow:0 0 12px rgba(251,191,36,.5);opacity:.9;
+}
+.tape-head{
+  position:absolute;top:-2px;bottom:-2px;left:0;width:3px;margin-left:-1.5px;border-radius:2px;
+  background:#fff;box-shadow:0 0 8px #fff,0 0 16px #fbbf24;z-index:2;
+}
+.tape-time{flex:0 0 auto;display:flex;align-items:baseline;gap:4px;font-family:var(--font-term);font-size:21px;line-height:1;color:var(--amber-soft);text-shadow:0 0 12px rgba(251,191,36,.35);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tape-slash{color:#5e739e;font-size:18px}
+#tapeTotal{color:#8fa6ce;font-size:17px}
+
+/* ============ 08. ПОДСКАЗКА / ФУТЕР ============ */
+.hintbar{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap;flex:0 0 auto;padding:2px 4px 0;font-family:var(--font-pixel);font-size:6px;line-height:1.8;letter-spacing:.07em;color:#7c92ba;text-transform:uppercase;text-align:center}
+.hint-tip{color:#c5a768}
+.hint-tip::before{content:"✦ ";color:var(--amber)}
+
+/* ============ 09. МОДАЛКИ / ОТКРЫТКИ ============ */
+.modal{
+  position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;
+  padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:radial-gradient(ellipse 75% 60% at 50% 22%,rgba(18,32,74,.78),rgba(4,7,18,.9) 75%);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s ease;
+}
+.modal.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.modal[hidden]{display:none}
+.card{
+  position:relative;margin:auto;width:min(100%,600px);color:var(--ink);
+  padding:clamp(20px,3.4vw,34px);border-radius:24px;
+  background:linear-gradient(165deg,rgba(19,32,70,.97),rgba(8,13,32,.98) 62%,rgba(10,14,32,.98));
+  border:1px solid rgba(125,211,252,.28);
+  box-shadow:0 34px 84px -26px rgba(0,0,0,.95),0 0 80px -34px rgba(125,211,252,.5),inset 0 1px 0 rgba(255,255,255,.08);
+  animation:cardIn .5s var(--ease-out) both;
+}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.028) 0 1px,transparent 1px 3px);
+}
+.card::after{
+  content:"";position:absolute;left:10%;right:10%;top:-1px;height:2px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(125,211,252,.75),rgba(251,191,36,.85),rgba(244,63,94,.75),transparent);
+  opacity:.85;
+}
+.card-pin{
+  position:absolute;top:-11px;left:50%;width:92px;height:22px;transform:translateX(-50%) rotate(-1.5deg);
+  background:linear-gradient(100deg,rgba(251,191,36,.82),rgba(253,230,138,.66));
+  clip-path:polygon(0 9%,3% 0,97% 5%,100% 14%,98% 94%,2% 100%);
+  box-shadow:0 2px 5px rgba(0,0,0,.3);pointer-events:none;
+}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-family:var(--font-pixel);font-size:6.5px;line-height:1.7;letter-spacing:.1em;color:var(--ice);text-transform:uppercase}
+.eyebrow-mark{width:7px;height:7px;background:var(--rose);box-shadow:0 0 9px rgba(244,63,94,.8);flex:0 0 auto}
+.game-title{font-size:clamp(2.05rem,5.2vw,3.3rem);line-height:.95;letter-spacing:-.045em;font-weight:800;margin:0 0 12px;color:var(--ink);text-shadow:0 0 38px rgba(186,221,255,.16)}
+.game-title em{font-style:normal;color:var(--amber);text-shadow:0 0 26px rgba(251,191,36,.4)}
+.start-lead{margin:0 0 16px;max-width:530px;font-size:clamp(13px,1.25vw,14.5px);line-height:1.62;color:#b8c6e3}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
+.mode-btn{
+  display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 13px;border-radius:14px;
+  border:1px solid rgba(125,211,252,.2);background:rgba(7,13,32,.68);color:#cbd8f2;cursor:pointer;
+  touch-action:manipulation;transition:border-color .2s,background .2s,box-shadow .25s,transform .15s;
+}
+.mode-btn b{font-size:14px;font-weight:800;letter-spacing:.01em;color:#eef3ff}
+.mode-btn span{font-size:10.5px;line-height:1.35;color:#8ea2c8}
+.mode-btn:hover{border-color:rgba(125,211,252,.45);background:rgba(125,211,252,.07)}
+.mode-btn:active{transform:scale(.99)}
+.mode-btn.is-active{border-color:rgba(251,191,36,.7);background:linear-gradient(180deg,rgba(251,191,36,.14),rgba(251,191,36,.05));box-shadow:0 0 28px -12px rgba(251,191,36,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+.mode-btn.is-active b{color:var(--amber-soft)}
+.mode-btn.is-active span{color:#d6c59b}
+.howto{display:flex;flex-wrap:wrap;gap:7px 16px;margin:0 0 18px}
+.howto-item{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:#93a7cc;line-height:1.4}
+.howto-ic{color:var(--amber);font-size:13px;line-height:1}
+.keys{display:inline-flex;gap:3px}
+kbd{
+  display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:6px;
+  font-family:var(--font-pixel);font-size:7px;line-height:1;color:#e3efff;
+  background:linear-gradient(180deg,rgba(125,211,252,.16),rgba(125,211,252,.05));
+  border:1px solid rgba(125,211,252,.32);box-shadow:0 2px 0 rgba(0,0,0,.45);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 20px;
+  border-radius:99px;border:1px solid transparent;cursor:pointer;touch-action:manipulation;user-select:none;
+  font-family:var(--font-display);font-size:14px;font-weight:800;line-height:1.1;letter-spacing:.01em;
+  transition:transform .16s ease,box-shadow .25s ease,background .25s ease,color .2s ease,border-color .2s ease;
+}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-primary{
+  color:#1c1303;background:linear-gradient(180deg,#fde68a,#fbbf24 56%,#f59e0b);
+  box-shadow:0 12px 30px -12px rgba(251,191,36,.85),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.btn-primary:hover{box-shadow:0 16px 36px -12px rgba(251,191,36,.95),0 0 0 4px rgba(251,191,36,.14)}
+.btn-ghost{color:#dce9ff;background:rgba(125,211,252,.07);border-color:rgba(125,211,252,.3)}
+.btn-ghost:hover{background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.55)}
+.btn-text{color:#91a5c9;background:none;border:none;min-height:36px;padding:8px 10px;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.btn-text:hover{color:#dbe8ff}
+.btn-play{width:100%;min-height:54px;font-size:16px;margin-top:2px}
+.play-ic{font-size:12px;transform:translateY(-.5px)}
+.start-note{margin:10px 0 0;font-family:var(--font-pixel);font-size:5.5px;line-height:1.9;letter-spacing:.06em;color:#7288b0;text-transform:uppercase;text-align:center}
+
+/* ============ 10. ОТКРЫТКА С РЕЗУЛЬТАТОМ ============ */
+.result-card{width:min(100%,780px)}
+.res-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.res-tree-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:154px}
+.tree-result{width:154px;max-width:none}
+.res-tree-cap{font-family:var(--font-pixel);font-size:5.5px;line-height:1.8;letter-spacing:.05em;color:#8ea2c8;text-transform:uppercase;text-align:center}
+.res-main{min-width:0}
+.rank-badge{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;
+  background:linear-gradient(120deg,rgba(251,191,36,.15),rgba(244,63,94,.09) 70%,rgba(125,211,252,.08));
+  border:1px solid rgba(251,191,36,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.rank-emoji{font-size:31px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(251,191,36,.5))}
+.rank-kicker{display:block;font-family:var(--font-pixel);font-size:5.5px;line-height:1.8;letter-spacing:.1em;color:var(--amber);text-transform:uppercase}
+.rank-title{display:block;font-size:clamp(18px,2vw,23px);font-weight:800;line-height:1.08;letter-spacing:-.025em;color:#fff7e6;text-shadow:0 0 22px rgba(251,191,36,.35)}
+.rank-desc{margin:10px 2px 12px;font-size:13px;line-height:1.5;color:#b9c6e3}
+.res-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.res-stat{
+  display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;min-width:0;
+  background:rgba(6,11,28,.62);border:1px solid rgba(125,211,252,.14);
+}
+.res-stat span{font-family:var(--font-pixel);font-size:5.5px;line-height:1.6;letter-spacing:.05em;color:#8197c0;text-transform:uppercase;white-space:nowrap}
+.res-stat b{font-family:var(--font-term);font-size:23px;line-height:.95;font-weight:400;color:#f5f1e7;font-variant-numeric:tabular-nums}
+.res-stat-big{grid-column:1 / -1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 12px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(6,11,28,.62) 70%)}
+.res-stat-big b{font-size:38px;color:var(--amber-soft);text-shadow:0 0 18px rgba(251,191,36,.4)}
+.res-stat:nth-child(2) b{color:var(--ice)}
+.res-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px}
+.res-actions .btn{flex:1 1 auto;padding-left:16px;padding-right:16px;font-size:13px}
+.res-actions .btn-primary{flex:1.6 1 240px}
+.res-actions .btn-ghost{flex:1 1 160px}
+.res-actions .btn-text{flex:0 0 auto}
+.res-note{margin:10px 0 0;font-family:var(--font-pixel);font-size:5.5px;line-height:1.8;letter-spacing:.05em;color:#7389b2;text-transform:uppercase}
+
+/* ============ 11. ТОСТ ============ */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:220;
+  display:flex;align-items:center;gap:10px;max-width:min(92vw,440px);
+  padding:11px 18px 11px 12px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(20,32,66,.98),rgba(8,13,30,.98));
+  border:1px solid rgba(251,191,36,.5);color:#f6f1e4;
+  font-size:13px;font-weight:700;line-height:1.3;
+  box-shadow:0 18px 44px -12px rgba(0,0,0,.9),0 0 30px -10px rgba(251,191,36,.55);
+  transform:translate(-50%,22px);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .35s var(--ease-out),opacity .3s ease,visibility .3s ease;
+}
+.toast.is-on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast-ic{width:24px;height:24px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#1c1303;font-size:13px;font-weight:800}
+
+/* ============ 12. АНИМАЦИИ ============ */
+@keyframes softBeat{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes hitPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+@keyframes starPulse{0%,100%{opacity:.72;transform:scale(.94) rotate(-2deg)}50%{opacity:1;transform:scale(1.06) rotate(2deg)}}
+@keyframes reelSpin{to{transform:rotate(360deg)}}
+@keyframes crtFlicker{0%,100%{opacity:.55}7%{opacity:.42}9%{opacity:.62}33%{opacity:.5}52%{opacity:.38}54%{opacity:.58}81%{opacity:.47}}
+@keyframes countPop{0%{transform:scale(1.45);opacity:.2}55%{transform:scale(.96);opacity:1}100%{transform:scale(1);opacity:.92}}
+@keyframes judgePop{0%{opacity:0;transform:translate(-50%,10px) scale(.86)}18%{opacity:1;transform:translate(-50%,0) scale(1.04)}32%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-12px) scale(.98)}}
+@keyframes screenShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-5px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,1px)}60%{transform:translate(2px,-1px)}75%{transform:translate(-1px,1px)}}
+@keyframes cardIn{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes brandGlow{0%,100%{text-shadow:0 0 12px rgba(251,191,36,.8)}50%{text-shadow:0 0 20px rgba(251,191,36,1),0 0 34px rgba(251,191,36,.5)}}
+
+/* ============ 13. АДАПТИВ ============ */
+@media (max-width:860px){
+  .machine{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"hud" "side" "crt" "tape";
+    gap:8px;max-width:640px;align-content:start;
+  }
+  .side{
+    flex-direction:row;align-items:center;justify-content:center;gap:12px;align-self:auto;
+    padding:6px 12px;border-radius:14px;background:rgba(8,14,34,.55);border:1px solid rgba(125,211,252,.13);
+  }
+  .side .tree{width:auto;max-width:none;height:72px;flex:0 0 auto;display:flex;align-items:center}
+  .side .tree svg{height:100%;width:auto}
+  .tree-info{align-items:flex-start;text-align:left;gap:3px}
+  .tree-title{font-size:12px}
+  .tree-desc{min-height:0;max-width:230px;font-size:10.5px}
+  .tier-dots{margin-top:1px}
+  .crt-screen{height:clamp(280px,41svh,470px);--hit-bottom:64px}
+  .hud{padding:7px 8px;gap:6px}
+  .stat{padding:5px 8px 6px}
+  .stat-combo{min-width:88px}
+  .stat-acc{min-width:98px}
+  .tape{padding:7px 10px;gap:9px}
+  .hint-tip{display:none}
+}
+@media (max-width:560px){
+  .app{padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));gap:7px}
+  .topbar{min-height:34px}
+  .brand-star{font-size:14px}
+  .brand-name{font-size:8.5px}
+  .brand-sub{display:none}
+  .bpm-chip{display:none}
+  .icon-btn{width:36px;height:36px;font-size:14px}
+  .machine{gap:6px}
+  .hud{padding:6px;gap:5px;border-radius:13px}
+  .stat{padding:4px 7px 5px;border-radius:9px}
+  .stat-label{font-size:5.5px;letter-spacing:.05em}
+  .stat-val{font-size:24px}
+  .stat-combo{min-width:70px;gap:4px}
+  .stat-combo .stat-val{font-size:25px}
+  .combo-x{font-size:16px}
+  .stat-acc{min-width:84px}
+  .stat-acc .stat-val{font-size:19px}
+  .btn-mini{min-height:34px;padding:7px 9px;font-size:5.5px}
+  .side{padding:5px 10px;gap:10px;border-radius:12px}
+  .side .tree{height:62px}
+  .tree-title{font-size:11.5px}
+  .tree-desc{font-size:10px;max-width:190px}
+  .tier-dots i{width:15px;height:4px}
+  .crt-bezel{padding:7px 8px 5px;border-radius:19px}
+  .crt-bezel::after{border-radius:21px;filter:blur(18px)}
+  .crt-top{padding:0 6px 5px;font-size:5.5px}
+  .crt-screen{border-radius:13px;height:clamp(280px,40svh,430px);--hit-bottom:58px}
+  .crt-bottom{padding:5px 6px 0;font-size:5.5px;gap:7px}
+  .crt-slot{display:none}
+  .crt-speaker{margin-left:auto;gap:2.5px}
+  .crt-speaker i{width:4px;height:2.5px}
+  .lane-hit{width:36px;height:36px;border-radius:9px}
+  .lane-hit::after{inset:11px;border-radius:3px}
+  .keycap{padding:6px 10px;min-width:42px;justify-content:center;font-size:8px}
+  .keycap b{display:none}
+  .keycap i{font-size:19px}
+  .judge{bottom:calc(var(--hit-bottom) + 52px)}
+  .judge-main{font-size:9.5px}
+  .judge-sub{font-size:10.5px}
+  .count-label{font-size:7px}
+  .tape{padding:6px 9px;gap:8px;border-radius:13px}
+  .reel{width:22px;height:22px}
+  .reel::before,.reel::after,.reel i{width:15px;margin-left:-7.5px}
+  .tape-meta{font-size:5px}
+  .tape-time{font-size:19px}
+  #tapeTotal{font-size:15px}
+  .hintbar{font-size:5.5px;letter-spacing:.05em}
+  /* модалки */
+  .modal{padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .card{padding:20px 16px 18px;border-radius:20px}
+  .card-pin{width:74px;height:18px;top:-9px}
+  .eyebrow{font-size:5.5px;margin-bottom:10px}
+  .game-title{font-size:clamp(1.9rem,9.6vw,2.5rem);margin-bottom:10px}
+  .start-lead{font-size:13px;line-height:1.55;margin-bottom:13px}
+  .mode-btn{padding:9px 10px;border-radius:12px}
+  .mode-btn b{font-size:13px}
+  .mode-btn span{font-size:10px}
+  .howto{gap:6px 12px;margin-bottom:14px}
+  .howto-item{font-size:10.5px;gap:6px}
+  kbd{min-width:21px;height:21px;font-size:6.5px}
+  .btn-play{min-height:50px;font-size:15px}
+  .start-note{font-size:5px;line-height:1.8}
+  /* результат */
+  .result-card{padding:18px 14px 16px}
+  .res-layout{grid-template-columns:minmax(0,1fr);gap:10px;justify-items:center}
+  .res-tree-col{width:106px;gap:4px}
+  .tree-result{width:106px}
+  .res-tree-cap{font-size:5px}
+  .res-main{width:100%}
+  .rank-badge{justify-content:center;padding:10px 12px;gap:10px}
+  .rank-emoji{font-size:27px}
+  .rank-title{font-size:19px}
+  .rank-desc{font-size:12.5px;text-align:center;margin:8px 2px 10px}
+  .res-stats{gap:6px}
+  .res-stat{padding:7px 8px;border-radius:10px}
+  .res-stat span{font-size:5px}
+  .res-stat b{font-size:21px}
+  .res-stat-big b{font-size:34px}
+  .res-actions{gap:8px;margin-top:12px}
+  .res-actions .btn{flex:1 1 100%;min-height:46px}
+  .res-actions .btn-text{flex:1 1 100%;min-height:34px}
+  .res-note{text-align:center;font-size:5px}
+  .toast{font-size:12px;padding:10px 15px 10px 10px}
+}
+@media (max-width:360px){
+  .crt-screen{height:clamp(250px,36svh,400px)}
+  .stat-acc{min-width:76px}
+  .stat-acc .stat-val{font-size:17px}
+  .stat-combo{min-width:62px}
+  .stat-combo .stat-val{font-size:22px}
+  .brand-name{font-size:8px}
+  .tree-desc{display:none}
+}
+@media (max-height:600px) and (orientation:landscape){
+  .app{min-height:auto;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));gap:5px}
+  .topbar{min-height:28px}
+  .brand-sub{display:none}
+  .brand-name{font-size:8.5px}
+  .icon-btn{width:32px;height:32px;font-size:13px}
+  .machine{
+    grid-template-columns:minmax(0,1fr) 186px;
+    grid-template-areas:"crt hud" "crt tape";
+    grid-template-rows:auto 1fr;
+    align-content:start;align-items:start;
+    gap:6px 10px;max-width:940px;flex:0 1 auto;
+  }
+  .side,.hintbar{display:none}
+  .crt{grid-area:crt;min-width:0;align-self:center}
+  .crt-screen{height:clamp(180px,calc(100svh - 122px),330px);--hit-bottom:54px}
+  .hud{grid-area:hud;flex-wrap:wrap;align-content:start;padding:6px;gap:5px;border-radius:12px}
+  .stat{padding:5px 8px 6px;border-radius:9px}
+  .stat-score{flex:1 1 100%}
+  .stat-combo{flex:1 1 58px;min-width:0}
+  .stat-acc{flex:1 1 68px;min-width:0}
+  .hud-actions{flex:1 1 100%}
+  .btn-mini{width:100%;min-height:30px;padding:6px 8px}
+  .stat-val{font-size:25px}
+  .stat-combo .stat-val{font-size:24px}
+  .stat-acc .stat-val{font-size:18px}
+  .combo-x{font-size:15px}
+  .tape{grid-area:tape;align-self:end;padding:6px 8px;gap:7px;border-radius:12px}
+  .tape-reels{display:none}
+  .tape-meta{font-size:5px;gap:5px}
+  .tape-time{font-size:18px;gap:3px}
+  #tapeTotal{font-size:14px}
+  .tape-slash{font-size:15px}
+  .keycap i{font-size:16px}
+  .keycap{padding:5px 8px;min-width:36px}
+  .judge{bottom:calc(var(--hit-bottom) + 44px)}
+  .count-num{font-size:52px}
+  .count-keys{display:none}
+  .crt-top{font-size:5px;padding-bottom:3px}
+  .crt-bottom{padding-top:3px}
+}
+@media (max-height:760px) and (min-width:861px){
+  .crt-screen{height:clamp(340px,50svh,470px)}
+}
+@media (max-height:700px) and (min-width:861px){
+  .machine{gap:8px 20px}
+  .topbar{min-height:32px}
+  .hintbar{display:none}
+  .tree-desc{min-height:0}
+}
+
+/* ============ 14. PREFERS-REDUCED-MOTION ============ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+  .brand-star,.bpm-chip i,.crt-recs i:first-child,.hit-line,.crt-flicker,.reel,.crt-led,.tree .spark,.tree .star-rays,.tree[data-tier="4"] .star-rays{animation:none!important}
+  .crt-screen.is-shake{animation:none!important}
+  .card{animation:none!important}
+  .judge.is-on{animation:none!important;opacity:1}
+  .count-num.pop{animation:none!important}
+  .fx-scan{opacity:.14}
+  .fx-grain{opacity:.05}
+  .crt-flicker{opacity:.35}
+  .hit-line{box-shadow:0 0 8px rgba(125,211,252,.6)}
+  .tree .lt{filter:none}
+  .crt-bezel::after{filter:blur(14px)}
+}
+
+</style>
+</head>
+<body>
+<!-- ============ ФОНОВЫЕ СЛОИ ============ -->
+<canvas id="bgSnow" class="bg-snow" aria-hidden="true"></canvas>
+<div class="bg-stars" aria-hidden="true"></div>
+<div class="bg-warm" aria-hidden="true"></div>
+
+<div class="app" id="app" inert>
+  <!-- ============ ВЕРХНЯЯ ПАНЕЛЬ ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-star" aria-hidden="true">✦</span>
+      <div class="brand-text">
+        <div class="brand-name">СОБЕРИ <b>НОВЫЙ ГОД</b></div>
+        <div class="brand-sub">est. 2027</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="bpm-chip" aria-hidden="true"><i></i> 96 BPM · LO-FI</span>
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Выключить звук" title="Звук">
+        <span id="soundIcon" aria-hidden="true">♪</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="machine">
+    <!-- ============ HUD ============ -->
+    <section class="hud" aria-label="Статистика игры">
+      <div class="stat stat-score">
+        <span class="stat-label">Счёт</span>
+        <span class="stat-val" id="statScore">000000</span>
+      </div>
+      <div class="stat stat-combo" id="comboBox">
+        <span class="stat-label">Комбо</span>
+        <span class="stat-val" id="statCombo">0</span>
+        <span class="combo-x" aria-hidden="true">×</span>
+      </div>
+      <div class="stat stat-acc">
+        <span class="stat-label">Точность</span>
+        <span class="stat-val" id="statAcc">100%</span>
+      </div>
+      <div class="hud-actions">
+        <button class="btn-mini" id="stopBtn" type="button" disabled>Стоп</button>
+      </div>
+    </section>
+
+    <!-- ============ ЁЛКА ============ -->
+    <aside class="side" id="treeSide" data-tier="0" aria-label="Ёлка прогресса">
+      <div class="tree" id="tree" data-tier="0" role="img" aria-label="Новогодняя ёлка: 0 из 4 уровней"></div>
+      <div class="tree-info">
+        <div class="tree-title" id="treeTitle">Ёлка спит</div>
+        <div class="tree-desc" id="treeDesc">Собери серию из 4 нот — зажгутся первые гирлянды.</div>
+        <div class="tier-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </aside>
+
+    <!-- ============ CRT-СЦЕНА ============ -->
+    <section class="crt" aria-label="Игровое поле">
+      <div class="crt-bezel">
+        <div class="crt-top">
+          <span>PLAY ▸ REC 2027</span>
+          <span>SP · 96 BPM</span>
+          <span class="crt-recs" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="crt-screen" id="crtScreen">
+          <div class="crt-grid" aria-hidden="true"></div>
+          <div class="playfield" id="playfield" role="group" aria-label="Четыре дорожки: D, F, J, K или стрелки, или тап по дорожкам">
+            <div class="lane" data-lane="0">
+              <div class="lane-hit" aria-hidden="true"></div>
+              <div class="keycap" aria-hidden="true"><b>D</b><i>←</i></div>
+            </div>
+            <div class="lane" data-lane="1">
+              <div class="lane-hit" aria-hidden="true"></div>
+              <div class="keycap" aria-hidden="true"><b>F</b><i>↓</i></div>
+            </div>
+            <div class="lane" data-lane="2">
+              <div class="lane-hit" aria-hidden="true"></div>
+              <div class="keycap" aria-hidden="true"><b>J</b><i>↑</i></div>
+            </div>
+            <div class="lane" data-lane="3">
+              <div class="lane-hit" aria-hidden="true"></div>
+              <div class="keycap" aria-hidden="true"><b>K</b><i>→</i></div>
+            </div>
+            <canvas id="gameCanvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="crt-warm" aria-hidden="true"></div>
+          <div class="crt-miss" aria-hidden="true"></div>
+          <div class="crt-idle" id="crtIdle" aria-hidden="true">
+            <span class="idle-tag">READY</span>
+            <span class="idle-tag">REC 2027</span>
+          </div>
+          <div class="crt-countdown" id="countdown" aria-hidden="true">
+            <div class="count-num" id="countNum">3</div>
+            <div class="count-label" id="countLabel">приготовься</div>
+            <div class="count-keys">D F J K · стрелки · тап</div>
+          </div>
+          <div class="judge" id="judge" aria-hidden="true">
+            <span class="judge-main" id="judgeMain"></span>
+            <span class="judge-sub" id="judgeSub"></span>
+          </div>
+          <div class="crt-scan" aria-hidden="true"></div>
+          <div class="crt-flicker" aria-hidden="true"></div>
+        </div>
+        <div class="crt-bottom">
+          <span class="crt-knobs" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="crt-slot">TAPE 01 · НОВОГОДНИЙ БИТ</span>
+          <span class="crt-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="crt-led" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VHS-ПЛЁНКА ============ -->
+    <section class="tape" aria-label="Прогресс трека">
+      <div class="tape-reels" aria-hidden="true">
+        <span class="reel"><i></i></span>
+        <span class="reel"><i></i></span>
+      </div>
+      <div class="tape-body">
+        <div class="tape-meta">
+          <span id="tapeLabel">TRACK 01 · ЗИМНЯЯ СЕССИЯ</span>
+          <span id="tapeMode">РАУНД 1 МИН</span>
+        </div>
+        <div class="tape-track" id="tapeTrack" role="progressbar" aria-label="Прогресс трека" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="tape-fill" id="tapeFill"></div>
+          <div class="tape-head" id="tapeHead"></div>
+        </div>
+      </div>
+      <div class="tape-time" aria-label="Время трека">
+        <span id="tapeCur">0:00</span><span class="tape-slash" aria-hidden="true">/</span><span id="tapeTotal">1:00</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hintbar">
+    <span>D F J K / ← ↓ ↑ →</span>
+    <span>или тап по дорожкам</span>
+    <span class="hint-tip">лови ноты в такт</span>
+  </footer>
+</div>
+
+<!-- ============ СТАРТОВАЯ КАРТОЧКА ============ -->
+<div class="modal is-open" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle" aria-describedby="startLead">
+  <div class="card start-card">
+    <span class="card-pin" aria-hidden="true"></span>
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> VHS · LO-FI · 96 BPM</p>
+    <h1 class="game-title" id="startTitle">Собери <em>Новый Год 2027</em></h1>
+    <p class="start-lead" id="startLead">Четыре дорожки, тёплый lo-fi бит и ёлка, которая зажигается от твоей серии. Лови светящиеся звёздочки и снежинки в такт, собирай комбо — и к финалу на макушке вспыхнет звезда.</p>
+
+    <div class="mode-switch" role="radiogroup" aria-label="Режим игры">
+      <button class="mode-btn is-active" type="button" data-mode="round" role="radio" aria-checked="true">
+        <b>Раунд 1 мин</b>
+        <span>Законченная новогодняя пьеса: 60 секунд, финальная открытка и ранг.</span>
+      </button>
+      <button class="mode-btn" type="button" data-mode="zen" role="radio" aria-checked="false" tabindex="-1">
+        <b>Дзен ∞</b>
+        <span>Бесконечная ночь без таймера. Играй, пока не надоест, и нажми «Стоп».</span>
+      </button>
+    </div>
+
+    <div class="howto" aria-label="Управление">
+      <span class="howto-item"><span class="howto-ic" aria-hidden="true">✦</span> <span class="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></span> или <span class="keys"><kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd></span></span>
+      <span class="howto-item"><span class="howto-ic" aria-hidden="true">☃</span> на телефоне — тап по дорожке</span>
+      <span class="howto-item"><span class="howto-ic" aria-hidden="true">♪</span> звук включится после «Играть»</span>
+    </div>
+
+    <button class="btn btn-primary btn-play" id="playBtn" type="button"><span class="play-ic" aria-hidden="true">▶</span> Играть</button>
+    <p class="start-note">наушники сделают вечер уютнее · играй в своём темпе</p>
+  </div>
+</div>
+
+<!-- ============ ОТКРЫТКА С РЕЗУЛЬТАТОМ ============ -->
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="rankTitle" hidden>
+  <div class="card result-card">
+    <span class="card-pin" aria-hidden="true"></span>
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> Открытка с результатом · 2027</p>
+    <div class="res-layout">
+      <div class="res-tree-col">
+        <div class="tree tree-result" id="resultTree" data-tier="0" role="img" aria-label="Ёлка: 0 из 4 уровней"></div>
+        <span class="res-tree-cap" id="resTreeCap">ёлка · 0 из 4</span>
+      </div>
+      <div class="res-main">
+        <div class="rank-badge">
+          <span class="rank-emoji" id="rankEmoji" aria-hidden="true">😴</span>
+          <div>
+            <span class="rank-kicker">Твой ранг</span>
+            <strong class="rank-title" id="rankTitle">Сонный эльф</strong>
+          </div>
+        </div>
+        <p class="rank-desc" id="rankDesc"></p>
+        <div class="res-stats">
+          <div class="res-stat res-stat-big"><span>Счёт</span><b id="resScore">0</b></div>
+          <div class="res-stat"><span>Макс. комбо</span><b id="resCombo">0×</b></div>
+          <div class="res-stat"><span>Точность</span><b id="resAcc">0%</b></div>
+          <div class="res-stat"><span>Идеально</span><b id="resPerfect">0</b></div>
+        </div>
+        <div class="res-actions">
+          <button class="btn btn-primary" id="copyBtn" type="button">Скопировать свой рекорд</button>
+          <button class="btn btn-ghost" id="againBtn" type="button">Сыграть ещё</button>
+          <button class="btn btn-text" id="changeModeBtn" type="button">Выбрать режим</button>
+        </div>
+        <p class="res-note" id="resNote"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ТОСТ ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-ic" id="toastIc" aria-hidden="true">✓</span>
+  <span id="toastText"></span>
+</div>
+
+<!-- ============ ШАБЛОН ЁЛКИ ============ -->
+<template id="treeTpl">
+  <svg viewBox="0 0 200 250" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="tg-halo" cx="50%" cy="48%" r="52%">
+        <stop offset="0" stop-color="#fbbf24" stop-opacity=".72"/>
+        <stop offset=".45" stop-color="#fbbf24" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="tg-tree" gradientUnits="userSpaceOnUse" x1="0" y1="36" x2="0" y2="200">
+        <stop offset="0" stop-color="#2b8475"/>
+        <stop offset=".45" stop-color="#15534d"/>
+        <stop offset="1" stop-color="#0a2c32"/>
+      </linearGradient>
+      <linearGradient id="tg-pot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fb7185"/>
+        <stop offset=".42" stop-color="#e11d48"/>
+        <stop offset="1" stop-color="#7f1d1d"/>
+      </linearGradient>
+      <linearGradient id="tg-gold" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#b45309"/>
+        <stop offset=".45" stop-color="#fde68a"/>
+        <stop offset="1" stop-color="#d97706"/>
+      </linearGradient>
+    </defs>
+
+    <circle class="tree-halo" cx="100" cy="126" r="91" fill="url(#tg-halo)"/>
+    <ellipse cx="100" cy="237" rx="58" ry="8" fill="rgba(2,5,14,.62)"/>
+
+    <!-- ствол и кашпо -->
+    <rect x="93" y="188" width="14" height="28" rx="3" fill="#5c3b2b"/>
+    <rect x="93" y="188" width="5" height="28" rx="2" fill="#7c523c" opacity=".6"/>
+    <path d="M76 219h48l-6 21H82z" fill="url(#tg-pot)"/>
+    <rect x="72" y="211" width="56" height="11" rx="5" fill="url(#tg-gold)"/>
+    <path d="M82 226h36" stroke="#fda4af" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- ярусы ёлки -->
+    <path d="M100 100C117 123 139 153 161 185c4 6 0 13-7 13H46c-7 0-11-7-7-13 22-32 44-62 61-85Z" fill="url(#tg-tree)" stroke="#2f7c71" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M100 101c17 23 39 53 60 84 3 5 1 9-4 10" fill="none" stroke="#dbeafe" stroke-width="2.2" stroke-linecap="round" opacity=".34"/>
+    <path d="M100 66c12 19 28 40 44 61 3 5 1 10-5 10H61c-6 0-8-5-5-10 16-21 32-42 44-61Z" fill="url(#tg-tree)" stroke="#2f7c71" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M100 67c12 19 28 40 44 61 2 3 2 6 0 8" fill="none" stroke="#dbeafe" stroke-width="2.1" stroke-linecap="round" opacity=".36"/>
+    <path d="M100 40c7 13 16 26 25 40 3 4 1 9-4 9H79c-5 0-7-5-4-9 9-14 18-27 25-40Z" fill="url(#tg-tree)" stroke="#2f7c71" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M100 41c7 13 16 26 25 40 1 2 1 4 .6 5.6" fill="none" stroke="#dbeafe" stroke-width="2" stroke-linecap="round" opacity=".42"/>
+
+    <!-- снежные шапки на лапах -->
+    <path d="M43 195c5-3 10-3 14 0" fill="none" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+    <path d="M144 195c4-3 9-3 13 0" fill="none" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+    <path d="M58 137c4-2 8-2 11 0" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+    <path d="M132 137c3-2 7-2 10 0" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+
+    <!-- тусклая звезда до 4 уровня -->
+    <path class="star-shape" d="M100 9 L103.6 19 L114.3 19.4 L105.9 25.9 L108.8 36.1 L100 30.2 L91.2 36.1 L94.1 25.9 L85.7 19.4 L96.4 19 Z"/>
+
+    <!-- УРОВЕНЬ 1: первые гирлянды на верхнем ярусе -->
+    <g class="g1">
+      <path d="M73 81 Q100 96 127 81" fill="none" stroke="#fde68a" stroke-opacity=".45" stroke-width="1.1"/>
+      <circle class="lt" style="color:#fbbf24" cx="79" cy="86.2" r="2.7" fill="#fbbf24"/>
+      <circle class="lt" style="color:#7dd3fc" cx="89" cy="90.6" r="2.5" fill="#7dd3fc"/>
+      <circle class="lt" style="color:#f43f5e" cx="100" cy="92" r="2.9" fill="#f43f5e"/>
+      <circle class="lt" style="color:#fde68a" cx="111" cy="90.6" r="2.5" fill="#fde68a"/>
+      <circle class="lt" style="color:#fbbf24" cx="121" cy="86.2" r="2.7" fill="#fbbf24"/>
+    </g>
+
+    <!-- УРОВЕНЬ 2: игрушки и огоньки на среднем ярусе -->
+    <g class="g2">
+      <path d="M61 130 Q100 146 139 130" fill="none" stroke="#fde68a" stroke-opacity=".4" stroke-width="1.1"/>
+      <circle class="lt" style="color:#7dd3fc" cx="70" cy="135" r="2.4" fill="#7dd3fc"/>
+      <circle class="lt" style="color:#fbbf24" cx="85" cy="139.2" r="2.4" fill="#fbbf24"/>
+      <circle class="lt" style="color:#f43f5e" cx="100" cy="140.5" r="2.6" fill="#f43f5e"/>
+      <circle class="lt" style="color:#fde68a" cx="115" cy="139.2" r="2.4" fill="#fde68a"/>
+      <circle class="lt" style="color:#7dd3fc" cx="130" cy="135" r="2.4" fill="#7dd3fc"/>
+      <g class="orn">
+        <circle cx="78" cy="117" r="5" fill="url(#tg-gold)"/>
+        <rect x="76.4" y="110.4" width="3.2" height="2.8" rx="1" fill="#fde68a"/>
+        <circle cx="76.3" cy="115.5" r="1.2" fill="#fff" opacity=".8"/>
+      </g>
+      <g class="orn">
+        <circle cx="122" cy="117.5" r="4.6" fill="#f43f5e"/>
+        <rect x="120.6" y="111.7" width="2.8" height="2.4" rx="1" fill="#fbbf24"/>
+        <circle cx="120.6" cy="116.1" r="1.1" fill="#fff" opacity=".8"/>
+      </g>
+      <g class="orn">
+        <circle cx="100" cy="111" r="4.1" fill="#7dd3fc"/>
+        <rect x="98.8" y="105.8" width="2.4" height="2.2" rx="1" fill="#e0f2fe"/>
+        <circle cx="98.8" cy="109.9" r="1" fill="#fff" opacity=".85"/>
+      </g>
+    </g>
+
+    <!-- УРОВЕНЬ 3: игрушки и гирлянда на нижнем ярусе -->
+    <g class="g3">
+      <path d="M47 186 Q100 206 153 186" fill="none" stroke="#fde68a" stroke-opacity=".4" stroke-width="1.2"/>
+      <circle class="lt" style="color:#fbbf24" cx="54" cy="188.6" r="2.5" fill="#fbbf24"/>
+      <circle class="lt" style="color:#7dd3fc" cx="70" cy="192.2" r="2.4" fill="#7dd3fc"/>
+      <circle class="lt" style="color:#f43f5e" cx="86" cy="194.6" r="2.6" fill="#f43f5e"/>
+      <circle class="lt" style="color:#fde68a" cx="100" cy="195.5" r="2.7" fill="#fde68a"/>
+      <circle class="lt" style="color:#f43f5e" cx="114" cy="194.6" r="2.6" fill="#f43f5e"/>
+      <circle class="lt" style="color:#7dd3fc" cx="130" cy="192.2" r="2.4" fill="#7dd3fc"/>
+      <circle class="lt" style="color:#fbbf24" cx="146" cy="188.6" r="2.5" fill="#fbbf24"/>
+      <g class="orn">
+        <circle cx="67" cy="170" r="5.6" fill="#7dd3fc"/>
+        <rect x="65.4" y="162.8" width="3.2" height="2.8" rx="1" fill="#e0f2fe"/>
+        <circle cx="65.2" cy="168.2" r="1.3" fill="#fff" opacity=".85"/>
+      </g>
+      <g class="orn">
+        <circle cx="88" cy="160" r="5" fill="#f43f5e"/>
+        <rect x="86.5" y="153.6" width="3" height="2.6" rx="1" fill="#fbbf24"/>
+        <circle cx="86.5" cy="158.2" r="1.2" fill="#fff" opacity=".8"/>
+      </g>
+      <g class="orn">
+        <circle cx="113" cy="162" r="5.6" fill="url(#tg-gold)"/>
+        <rect x="111.4" y="154.8" width="3.2" height="2.8" rx="1" fill="#fde68a"/>
+        <circle cx="111.2" cy="160.2" r="1.3" fill="#fff" opacity=".85"/>
+      </g>
+      <g class="orn">
+        <circle cx="134" cy="172" r="4.8" fill="#fb7185"/>
+        <rect x="132.5" y="165.8" width="2.9" height="2.5" rx="1" fill="#fbbf24"/>
+        <circle cx="132.5" cy="170.3" r="1.1" fill="#fff" opacity=".8"/>
+      </g>
+      <g class="orn">
+        <circle cx="100" cy="181" r="4.2" fill="#fbbf24"/>
+        <rect x="98.7" y="175.6" width="2.6" height="2.2" rx="1" fill="#fde68a"/>
+        <circle cx="98.7" cy="179.9" r="1" fill="#fff" opacity=".85"/>
+      </g>
+    </g>
+
+    <!-- УРОВЕНЬ 4: звезда и сияние -->
+    <g class="g4">
+      <g class="star-rays" stroke="#fde68a" stroke-width="2" stroke-linecap="round" opacity=".8">
+        <path d="M100 1v5"/><path d="M100 41v5"/>
+        <path d="M78 24h-5"/><path d="M122 24h5"/>
+        <path d="M85 8l3.6 3.6"/><path d="M115 8l-3.6 3.6"/>
+        <path d="M85 40l3.6-3.6"/><path d="M115 40l-3.6-3.6"/>
+      </g>
+      <path class="star-on" d="M100 9 L103.6 19 L114.3 19.4 L105.9 25.9 L108.8 36.1 L100 30.2 L91.2 36.1 L94.1 25.9 L85.7 19.4 L96.4 19 Z" fill="#fde68a"/>
+      <g transform="translate(48 68)"><path class="spark" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill="#fde68a"/></g>
+      <g transform="translate(151 98) scale(.85)"><path class="spark" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill="#7dd3fc" style="animation-delay:-1.1s"/></g>
+      <g transform="translate(30 142) scale(.7)"><path class="spark" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill="#fda4af" style="animation-delay:-2.2s"/></g>
+      <g transform="translate(168 154) scale(.9)"><path class="spark" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill="#fde68a" style="animation-delay:-.6s"/></g>
+      <g transform="translate(158 42) scale(.65)"><path class="spark" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill="#bae6fd" style="animation-delay:-1.7s"/></g>
+    </g>
+  </svg>
+</template>
+
+<noscript><div style="position:fixed;inset:auto 12px 12px;z-index:999;padding:12px 16px;border-radius:14px;background:#1a2448;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center">Для игры «Собери Новый Год 2027» нужен включённый JavaScript 🎄</div></noscript>
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   01. КОНСТАНТЫ И УТИЛИТЫ
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+const fmtScore = n => String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const fmtTime = sec => `${Math.floor(Math.max(0, sec) / 60)}:${pad(Math.floor(Math.max(0, sec) % 60))}`;
+const plural = (n, forms) => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return forms[2];
+  if (b > 1 && b < 5) return forms[1];
+  if (b === 1) return forms[0];
+  return forms[2];
+};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+const BPM = 96;
+const BEAT = 60 / BPM;                 // 0.625 c
+const STEP = BEAT / 4;                 // 0.15625 c (16-я)
+const BAR = BEAT * 4;                  // 2.5 c
+const STEPS_PER_BAR = 16;
+const ROUND_BARS = 24;
+const ROUND_DURATION = BAR * ROUND_BARS; // 60 c
+const ZEN_CYCLE = 60;
+const TRAVEL = 1.9;                    // полёт ноты до линии, c
+const PERFECT_WIN = 0.068;
+const GOOD_WIN = 0.14;
+const COUNT_IN = BEAT * 4;             // 2.5 c
+const LANE_COLORS = ['#fbbf24', '#7dd3fc', '#f43f5e', '#fde68a'];
+const LANE_RGB = LANE_COLORS.map(h => {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+});
+const LANE_FREQ = [523.25, 659.25, 783.99, 987.77]; // C5 E5 G5 B5
+const KEYS_FOR_LANE = [['KeyD', 'ArrowLeft'], ['KeyF', 'ArrowDown'], ['KeyJ', 'ArrowUp'], ['KeyK', 'ArrowRight']];
+const KEY_LANES = { KeyD: 0, ArrowLeft: 0, KeyF: 1, ArrowDown: 1, KeyJ: 2, ArrowUp: 2, KeyK: 3, ArrowRight: 3 };
+const TIER_THRESHOLDS = [4, 10, 18, 30];
+const TIER_TEXT = [
+  { title: 'Ёлка спит', desc: 'Собери серию из 4 нот — зажгутся первые гирлянды.' },
+  { title: 'Гирлянды проснулись', desc: 'Серия 10 — на ветках засверкают игрушки.' },
+  { title: 'Игрушки сияют', desc: 'Серия 18 — добавь колокольчиков и тепла.' },
+  { title: 'Колокольчики поют', desc: 'Серия 30 — зажги звезду на макушке!' },
+  { title: 'Звезда горит!', desc: 'Ёлка собрана! Держи серию и лови идеальные ноты.' }
+];
+const RANKS = [
+  { min: 93, minNotes: 24, title: 'Легенда 2027', emoji: '🏆', desc: 'Новый год официально собран! Звезда сияет, снег аплодирует, а рекорд просится в чат.' },
+  { min: 82, minNotes: 12, title: 'Диджей Курантов', emoji: '🎧', desc: 'Почти идеально! Ты чувствуешь бит, и ёлка это точно запомнила.' },
+  { min: 65, minNotes: 1, title: 'Хранитель гирлянд', emoji: '✨', desc: 'Уютный ритм пойман! Гирлянды горят ровно, а звезда уже ждёт своего часа.' },
+  { min: -1, minNotes: 0, title: 'Сонный эльф', emoji: '😴', desc: 'Ёлка ещё дремлет, но гирлянды уже скучают. Разогрейся и сыграй ещё — в этот раз получится теплее!' }
+];
+
+/* ============================================================
+   02. DOM-ССЫЛКИ
+   ============================================================ */
+const app = $('#app');
+const crtScreen = $('#crtScreen');
+const playfield = $('#playfield');
+const gameCanvas = $('#gameCanvas');
+const gctx = gameCanvas.getContext('2d');
+const laneEls = $$('.lane');
+const laneHitEls = laneEls.map(l => $('.lane-hit', l));
+const treeEl = $('#tree');
+const treeSide = $('#treeSide');
+const treeTitle = $('#treeTitle');
+const treeDesc = $('#treeDesc');
+const statScore = $('#statScore');
+const statCombo = $('#statCombo');
+const statAcc = $('#statAcc');
+const comboBox = $('#comboBox');
+const stopBtn = $('#stopBtn');
+const tapeFill = $('#tapeFill');
+const tapeHead = $('#tapeHead');
+const tapeCur = $('#tapeCur');
+const tapeTotal = $('#tapeTotal');
+const tapeMode = $('#tapeMode');
+const tapeLabel = $('#tapeLabel');
+const tapeTrack = $('#tapeTrack');
+const countdown = $('#countdown');
+const countNum = $('#countNum');
+const countLabel = $('#countLabel');
+const judgeEl = $('#judge');
+const judgeMain = $('#judgeMain');
+const judgeSub = $('#judgeSub');
+const startModal = $('#startModal');
+const resultModal = $('#resultModal');
+const playBtn = $('#playBtn');
+const stopBtnEl = stopBtn;
+const soundBtn = $('#soundBtn');
+const soundIcon = $('#soundIcon');
+const copyBtn = $('#copyBtn');
+const againBtn = $('#againBtn');
+const changeModeBtn = $('#changeModeBtn');
+const resultTree = $('#resultTree');
+const resTreeCap = $('#resTreeCap');
+const rankEmoji = $('#rankEmoji');
+const rankTitle = $('#rankTitle');
+const rankDesc = $('#rankDesc');
+const resScore = $('#resScore');
+const resCombo = $('#resCombo');
+const resAcc = $('#resAcc');
+const resPerfect = $('#resPerfect');
+const resNote = $('#resNote');
+const toast = $('#toast');
+const toastIc = $('#toastIc');
+const toastText = $('#toastText');
+const treeTpl = $('#treeTpl');
+const bgCanvas = $('#bgSnow');
+const bgCtx = bgCanvas.getContext('2d');
+const modeBtns = $$('.mode-btn');
+
+/* ============================================================
+   03. СОСТОЯНИЕ
+   ============================================================ */
+const G = {
+  state: 'idle',            // idle | playing | result
+  mode: 'round',            // режим текущей/последней игры
+  selectedMode: 'round',    // выбранный в стартовой карточке
+  score: 0, combo: 0, maxCombo: 0,
+  perfect: 0, good: 0, miss: 0, judged: 0, weighted: 0, hits: 0,
+  treeTier: 0,
+  events: [], zenBar: 0, zenLastLane: null,
+  audioStart: 0, nextStep: 0, songT: -COUNT_IN, countIdx: 0,
+  particles: [], bursts: [],
+  view: { w: 0, h: 0, hitY: 0, laneW: 0, dpr: 1 },
+  result: null,
+  nextFilterAt: 0, pruneAt: 0, lastWarmth: -1, lastFrame: 0
+};
+
+let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
+const onMotionChange = e => { reduced = e.matches; makeFlakes(); drawBgSnow(0); };
+if (rmq.addEventListener) rmq.addEventListener('change', onMotionChange);
+else if (rmq.addListener) rmq.addListener(onMotionChange);
+
+/* ============================================================
+   04. ФОНОВЫЙ СНЕГ
+   ============================================================ */
+let bgW = 0, bgH = 0, bgDpr = 1, bgFlakes = [];
+
+function makeFlakes() {
+  const count = reduced ? 16 : Math.round(clamp((bgW * bgH) / 26000, 34, 86));
+  const colors = ['#e0f2fe', '#bae6fd', '#fef3c7', '#fda4af'];
+  bgFlakes = [];
+  for (let i = 0; i < count; i++) {
+    const big = Math.random() < 0.22;
+    bgFlakes.push({
+      x: Math.random() * bgW, y: Math.random() * bgH,
+      r: big ? rand(1.7, 3.4) : rand(0.7, 1.8),
+      sp: big ? rand(24, 52) : rand(11, 34),
+      drift: rand(6, 26), phase: Math.random() * 6.283, tw: rand(0.6, 2.2),
+      color: pick(colors), alpha: rand(0.22, 0.7)
+    });
+  }
+}
+
+function resizeBgSnow() {
+  bgDpr = Math.min(2, window.devicePixelRatio || 1);
+  bgW = window.innerWidth; bgH = window.innerHeight;
+  bgCanvas.width = Math.max(1, Math.round(bgW * bgDpr));
+  bgCanvas.height = Math.max(1, Math.round(bgH * bgDpr));
+  bgCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+  makeFlakes();
+  drawBgSnow(0);
+}
+
+function drawBgSnow(dt, t = 0) {
+  if (!bgW || !bgH) return;
+  bgCtx.clearRect(0, 0, bgW, bgH);
+  for (const f of bgFlakes) {
+    if (!reduced && dt > 0) {
+      f.y += f.sp * dt;
+      f.x += Math.sin(t * 0.00035 * f.tw + f.phase) * f.drift * dt + f.drift * 0.22 * dt;
+      if (f.y > bgH + 8) { f.y = -8; f.x = Math.random() * bgW; }
+      if (f.x > bgW + 8) f.x = -8;
+    }
+    bgCtx.globalAlpha = f.alpha;
+    bgCtx.fillStyle = f.color;
+    bgCtx.beginPath(); bgCtx.arc(f.x, f.y, f.r, 0, 6.283); bgCtx.fill();
+    if (f.r > 1.8) {
+      bgCtx.globalAlpha = f.alpha * 0.3;
+      bgCtx.beginPath(); bgCtx.arc(f.x, f.y, f.r * 2.3, 0, 6.283); bgCtx.fill();
+    }
+  }
+  bgCtx.globalAlpha = 1;
+}
+
+/* ============================================================
+   05. ЁЛКА, ТЕПЛО, ТОСТ
+   ============================================================ */
+function setWarmth(w) {
+  w = clamp(w, 0, 1);
+  if (Math.abs(w - G.lastWarmth) < 0.004) return;
+  G.lastWarmth = w;
+  const v = w.toFixed(3);
+  document.documentElement.style.setProperty('--warmth', v);
+  app.style.setProperty('--warmth', v);
+}
+
+function computeWarmth() {
+  const prog = G.mode === 'round' ? clamp(G.songT / ROUND_DURATION, 0, 1) : clamp(G.judged / 120, 0, 1);
+  return clamp(G.treeTier / 4 * 0.8 + prog * 0.2, 0, 1);
+}
+
+function updateWarmth() { setWarmth(computeWarmth()); }
+
+function applyLiveTree(tier) {
+  treeEl.dataset.tier = String(tier);
+  treeSide.dataset.tier = String(tier);
+  treeEl.setAttribute('aria-label', `Новогодняя ёлка: ${tier} из 4 уровней`);
+  const info = TIER_TEXT[tier] || TIER_TEXT[0];
+  treeTitle.textContent = info.title;
+  treeDesc.textContent = info.desc;
+}
+
+function applyResultTree(tier) {
+  resultTree.dataset.tier = String(tier);
+  resultTree.setAttribute('aria-label', `Ёлка: ${tier} из 4 уровней`);
+  resTreeCap.textContent = tier === 4 ? 'ёлка · 4 из 4 · сияет!' : `ёлка · ${tier} из 4`;
+}
+
+let toastTimer = 0;
+function showToast(text, ic = '✓') {
+  toastText.textContent = text;
+  toastIc.textContent = ic;
+  toast.classList.remove('is-on');
+  void toast.offsetWidth;
+  toast.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-on'), 2800);
+}
+
+
+/* ============================================================
+   06. АУДИО-ДВИЖОК (Web Audio API, без сэмплов)
+   ============================================================ */
+let audio = null;                 // создаётся ТОЛЬКО по жесту «Играть»
+let muted = false;
+const MASTER_LEVEL = 0.85;
+const PROG = [
+  { name: 'Am7',   bass: 45, notes: [57, 60, 64, 67] }, // A2 | A3 C4 E4 G4
+  { name: 'Fmaj7', bass: 41, notes: [53, 57, 60, 64] }, // F2 | F3 A3 C4 E4
+  { name: 'Cmaj7', bass: 48, notes: [52, 55, 59, 64] }, // C3 | E3 G3 B3 E4
+  { name: 'G6',    bass: 43, notes: [55, 59, 62, 64] }  // G2 | G3 B3 D4 E4
+];
+const ARP_SEQ = [0, 1, 2, 3, 2, 1, 3, 2];
+const MOTIFS = [
+  [[0, 76], [4, 79], [8, 84], [10, 81], [12, 79]],
+  [[2, 79], [6, 76], [8, 79], [12, 84]],
+  [[0, 81], [4, 84], [8, 86], [12, 84]],
+  [[0, 79], [4, 76], [8, 74], [10, 76], [12, 72]]
+];
+
+function makeAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  let ctx;
+  try { ctx = new AC(); } catch (e) { return null; }
+
+  const master = ctx.createGain();
+  master.gain.value = muted ? 0 : MASTER_LEVEL;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 3;
+  comp.attack.value = 0.008; comp.release.value = 0.25;
+  master.connect(comp); comp.connect(ctx.destination);
+
+  const music = ctx.createGain(); music.gain.value = 1;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 640; lp.Q.value = 0.7;
+  const duck = ctx.createGain(); duck.gain.value = 1;
+  music.connect(lp); lp.connect(duck); duck.connect(master);
+
+  const sfx = ctx.createGain(); sfx.gain.value = 1; sfx.connect(master);
+  const fanfare = ctx.createGain(); fanfare.gain.value = 0; fanfare.connect(master);
+
+  // Колокольчики с эхом внутри музыкальной шины (эхо затухает вместе с музыкой)
+  const bell = ctx.createGain(); bell.gain.value = 1; bell.connect(music);
+  const delay = ctx.createDelay(1.0); delay.delayTime.value = STEP * 3; // пунктирная восьмая
+  const fb = ctx.createGain(); fb.gain.value = 0.27;
+  const wet = ctx.createGain(); wet.gain.value = 0.22;
+  bell.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(music);
+
+  // Белый шум для хэтов, снейра и лёгкого «дыхания плёнки»
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  const hiss = ctx.createBufferSource(); hiss.buffer = noiseBuf; hiss.loop = true;
+  const hissFilter = ctx.createBiquadFilter(); hissFilter.type = 'highpass'; hissFilter.frequency.value = 2600;
+  const hissGain = ctx.createGain(); hissGain.gain.value = 0.011;
+  hiss.connect(hissFilter); hissFilter.connect(hissGain); hissGain.connect(music);
+  try { hiss.start(); } catch (e) {}
+
+  return { ctx, master, comp, music, lp, duck, sfx, fanfare, bell, delay, fb, wet, noiseBuf, muffleUntil: 0 };
+}
+
+function ensureAudioForGesture() {
+  if (!audio) audio = makeAudio();
+  if (!audio) return null;
+  const ctx = audio.ctx;
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+    try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  return audio;
+}
+
+function setMuted(v) {
+  muted = !!v;
+  soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  soundBtn.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+  soundBtn.title = muted ? 'Включить звук' : 'Выключить звук';
+  if (soundIcon) soundIcon.textContent = '♪';
+  if (audio) {
+    try { audio.master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, audio.ctx.currentTime, 0.025); } catch (e) {}
+  }
+}
+
+/* ---------- инструменты ---------- */
+function noiseBurst(t, { type = 'bandpass', freq = 1200, q = 0.8, vol = 0.1, attack = 0.003, decay = 0.1, dest = null } = {}) {
+  const ctx = audio.ctx;
+  const src = ctx.createBufferSource(); src.buffer = audio.noiseBuf; src.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  src.connect(f); f.connect(g); g.connect(dest || audio.music);
+  src.start(t, Math.random() * 0.4);
+  src.stop(t + attack + decay + 0.06);
+}
+
+function kick(t, vol = 1) {
+  const ctx = audio.ctx;
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(138, t);
+  o.frequency.exponentialRampToValueAtTime(44, t + 0.14);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.8 * vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(g); g.connect(audio.music);
+  o.start(t); o.stop(t + 0.34);
+  noiseBurst(t, { type: 'lowpass', freq: 320, q: 0.5, vol: 0.05 * vol, attack: 0.002, decay: 0.04 });
+}
+
+function snare(t, vol = 1) {
+  noiseBurst(t, { type: 'bandpass', freq: 1450, q: 0.7, vol: 0.2 * vol, attack: 0.003, decay: 0.13 });
+  noiseBurst(t, { type: 'lowpass', freq: 650, q: 0.5, vol: 0.11 * vol, attack: 0.002, decay: 0.08 });
+  const ctx = audio.ctx;
+  const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(185, t);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07 * vol, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g); g.connect(audio.music); o.start(t); o.stop(t + 0.12);
+}
+
+function hat(t, vol = 1, dur = 0.045) {
+  noiseBurst(t, { type: 'highpass', freq: 7200, q: 0.6, vol: 0.115 * vol, attack: 0.002, decay: dur });
+}
+
+function bass(t, midi, dur, vol = 1) {
+  const ctx = audio.ctx, f = mtof(midi);
+  const o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.setValueAtTime(f, t);
+  const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(f, t);
+  const f1 = ctx.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = 380; f1.Q.value = 0.5;
+  const g = ctx.createGain();
+  const peak = 0.3 * vol, sus = 0.2 * vol;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.025);
+  g.gain.exponentialRampToValueAtTime(sus, t + Math.min(0.3, dur * 0.6) + 0.025);
+  g.gain.setValueAtTime(sus, t + Math.max(0.12, dur - 0.06));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.1);
+  const g2 = ctx.createGain(); g2.gain.value = 0.55;
+  o1.connect(f1); o2.connect(g2); g2.connect(f1); f1.connect(g); g.connect(audio.music);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.14); o2.stop(t + dur + 0.14);
+}
+
+function padChord(t, notes, dur, vol = 1) {
+  const ctx = audio.ctx;
+  const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1050; filt.Q.value = 0.4;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.linearRampToValueAtTime(1, t + 0.55);
+  env.gain.linearRampToValueAtTime(0.78, t + dur - 0.2);
+  env.gain.setValueAtTime(0.78, t + dur);
+  env.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.7);
+  filt.connect(env); env.connect(audio.music);
+  for (const m of notes) {
+    const f = mtof(m);
+    for (const det of [-6, 6]) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
+      const g = ctx.createGain(); g.gain.value = 0.042 * vol;
+      o.connect(g); g.connect(filt);
+      o.start(t); o.stop(t + dur + 0.8);
+    }
+  }
+}
+
+function chime(t, freq, vol = 0.07, dur = 0.8, dest = null, pan = 0, partialRatio = 2.01, partialAmt = 0.3) {
+  if (!audio) return;
+  const ctx = audio.ctx;
+  const out = ctx.createGain(); out.gain.value = 1;
+  let tail = out;
+  if (typeof ctx.createStereoPanner === 'function') {
+    const pn = ctx.createStereoPanner(); pn.pan.value = clamp(pan, -1, 1);
+    out.connect(pn); tail = pn;
+  }
+  tail.connect(dest || audio.bell);
+  const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t);
+  const g1 = ctx.createGain();
+  g1.gain.setValueAtTime(0.0001, t);
+  g1.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t + 0.008);
+  g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o1.connect(g1); g1.connect(out);
+
+  const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(freq * partialRatio, t);
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.0001, t);
+  g2.gain.linearRampToValueAtTime(Math.max(0.0002, vol * partialAmt), t + 0.006);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.55);
+  o2.connect(g2); g2.connect(out);
+
+  o1.start(t); o2.start(t);
+  o1.stop(t + dur + 0.06); o2.stop(t + dur * 0.6 + 0.06);
+}
+
+/* ---------- игровые звуки ---------- */
+function playTickAt(t, high = false) {
+  if (!audio) return;
+  chime(t, high ? 880 : 587.33, high ? 0.09 : 0.062, 0.24, audio.sfx, 0, 1.5, 0.22);
+}
+
+function hitSound(lane, perfect) {
+  if (!audio) return;
+  const t = audio.ctx.currentTime + 0.002;
+  const f = LANE_FREQ[lane];
+  if (perfect) {
+    chime(t, f, 0.095, 0.5, audio.sfx, 0, 2.0, 0.45);
+    chime(t + 0.038, f * 2, 0.032, 0.36, audio.sfx, 0, 1.0, 0.15);
+  } else {
+    chime(t, f, 0.062, 0.38, audio.sfx, 0, 2.0, 0.22);
+  }
+}
+
+function flourishUp(tier) {
+  if (!audio) return;
+  const t = audio.ctx.currentTime + 0.015;
+  const runs = [[], [72, 76, 79], [72, 76, 79, 84], [67, 72, 76, 79, 84], [72, 76, 79, 84, 88, 91]];
+  const seq = runs[clamp(tier, 0, 4)];
+  seq.forEach((m, i) => chime(t + i * 0.075, mtof(m), 0.055, 0.9, audio.bell, (i % 2 ? 0.25 : -0.25), 2.01, 0.25));
+}
+
+function playFanfare(t, short = false) {
+  if (!audio) return;
+  const dest = audio.fanfare;
+  if (short) {
+    [72, 76, 79, 84].forEach((m, i) => chime(t + i * 0.11, mtof(m), 0.1, 0.95, dest, (i % 2 ? 0.25 : -0.25), 2.0, 0.32));
+    return;
+  }
+  const run = [72, 76, 79, 84, 88, 91, 96];
+  run.forEach((m, i) => chime(t + i * 0.1, mtof(m), 0.105, 1.15, dest, ((i % 2) * 2 - 1) * 0.28, 2.01, 0.34));
+  const chordT = t + 0.78;
+  [60, 67, 72, 76, 79, 84, 88].forEach((m, i) => {
+    chime(chordT + i * 0.018, mtof(m), i === 0 ? 0.1 : 0.068, i === 0 ? 2.3 : 1.9, dest, ((i % 2) * 2 - 1) * 0.35, i === 0 ? 1.0 : 2.01, i === 0 ? 0.1 : 0.3);
+  });
+}
+
+/* ---------- секвенсор и фильтр ---------- */
+function cutoffTarget() {
+  const base = [620, 1350, 2450, 3700, 5600][G.treeTier] || 620;
+  const prog = G.mode === 'round' ? clamp(G.songT / ROUND_DURATION, 0, 1) : clamp(G.judged / 120, 0, 1);
+  return Math.min(7200, base + prog * 900 + Math.min(240, G.combo * 4));
+}
+
+function updateFilter(force = false) {
+  if (!audio) return;
+  const ctx = audio.ctx, t = ctx.currentTime;
+  const isMuffled = t < (audio.muffleUntil || 0);
+  const target = isMuffled ? 300 : cutoffTarget();
+  try {
+    audio.lp.frequency.setTargetAtTime(target, t, isMuffled ? 0.022 : 0.12);
+    audio.duck.gain.setTargetAtTime(isMuffled ? 0.56 : 1, t, isMuffled ? 0.022 : 0.1);
+  } catch (e) {}
+}
+
+function scheduleStep(step, t) {
+  const tier = G.treeTier;
+  const bar = Math.floor(step / STEPS_PER_BAR);
+  const s = step % STEPS_PER_BAR;
+  const chord = PROG[bar % 4];
+
+  if (s === 0 || s === 8) kick(t, s === 0 ? 1 : 0.88);
+  if (s === 14 && (bar % 2 === 1)) kick(t, 0.48);
+  if (s === 4 || s === 12) snare(t, 0.95);
+
+  if (tier >= 1 && s % 2 === 0) hat(t, s % 4 === 0 ? 1 : 0.68, 0.045);
+  if (tier >= 2 && s % 2 === 1) hat(t, 0.42, 0.026);
+
+  if (s === 0) bass(t, chord.bass, BEAT * 1.15, 1);
+  else if (s === 6) bass(t, chord.bass, STEP * 1.7, 0.8);
+  else if (s === 8) bass(t, chord.bass + 7, BEAT * 1.0, 0.9);
+  else if (s === 12) bass(t, chord.bass, BEAT * 0.9, 0.85);
+  else if (s === 14) bass(t, chord.bass, STEP * 1.4, 0.65);
+
+  if (s === 0) padChord(t, chord.notes, BAR - 0.05, 0.9 + tier * 0.025);
+
+  if (tier >= 2 && s % 2 === 0) {
+    const idx = s / 2;
+    const note = chord.notes[ARP_SEQ[idx]] + 12;
+    chime(t, mtof(note), tier >= 3 ? 0.052 : 0.045, 0.62, audio.bell, idx % 2 ? 0.32 : -0.32, 2.0, 0.2);
+  }
+  if (tier >= 3) {
+    const motif = MOTIFS[bar % 4];
+    for (const [ms, m] of motif) {
+      if (ms === s) chime(t, mtof(m), 0.06, 1.0, audio.bell, ms % 4 === 0 ? -0.18 : 0.2, 2.01, 0.28);
+    }
+  }
+  if (tier >= 4 && s % 4 === 2) {
+    const high = [96, 100, 103, 98][(bar + Math.floor(s / 4)) % 4];
+    chime(t, mtof(high), 0.017, 1.25, audio.bell, bar % 2 ? 0.55 : -0.55, 2.0, 0.12);
+  }
+}
+
+function scheduleMusic() {
+  if (!audio || G.state !== 'playing') return;
+  const ctx = audio.ctx;
+  if (ctx.state !== 'running') return;
+  const now = ctx.currentTime;
+  const horizon = now + 0.14;
+  const maxSteps = G.mode === 'round' ? ROUND_BARS * STEPS_PER_BAR : Infinity;
+  let guard = 0;
+  while (G.nextStep < maxSteps && G.audioStart + G.nextStep * STEP < horizon && guard++ < 80) {
+    const t = G.audioStart + G.nextStep * STEP;
+    if (t >= now - 0.06) scheduleStep(G.nextStep, t);
+    G.nextStep++;
+  }
+}
+
+/* ---------- плавное затухание музыки в финале ---------- */
+function fadeMusicOut() {
+  if (!audio) return;
+  const ctx = audio.ctx, t = ctx.currentTime;
+  try {
+    audio.music.gain.cancelScheduledValues(t);
+    audio.music.gain.setValueAtTime(Math.max(0.0001, audio.music.gain.value), t);
+    audio.music.gain.linearRampToValueAtTime(0.0001, t + 0.28);
+  } catch (e) {}
+}
+
+function resetMusicBus() {
+  if (!audio) return;
+  const ctx = audio.ctx, t = ctx.currentTime;
+  try {
+    audio.music.gain.cancelScheduledValues(t);
+    audio.music.gain.setValueAtTime(1, t);
+    audio.fanfare.gain.cancelScheduledValues(t);
+    audio.fanfare.gain.setValueAtTime(0, t);
+    audio.lp.frequency.cancelScheduledValues(t);
+    audio.lp.frequency.setValueAtTime(620, t);
+    audio.duck.gain.cancelScheduledValues(t);
+    audio.duck.gain.setValueAtTime(1, t);
+    audio.master.gain.cancelScheduledValues(t);
+    audio.master.gain.setValueAtTime(muted ? 0 : MASTER_LEVEL, t);
+    audio.muffleUntil = 0;
+  } catch (e) {}
+}
+
+
+/* ============================================================
+   07. ГЕНЕРАТОР НОТНОГО ПАТТЕРНА
+   ============================================================ */
+const LANE_PATTERNS = [
+  [0, 1, 2, 3, 2, 1, 0, 1, 2, 3],
+  [1, 2, 1, 0, 2, 3, 2, 1, 3, 2],
+  [0, 2, 1, 3, 0, 2, 1, 2, 3, 1],
+  [3, 2, 1, 0, 1, 2, 3, 2, 1, 0],
+  [1, 0, 2, 1, 3, 2, 1, 0, 2, 3],
+  [0, 1, 3, 2, 1, 2, 3, 1, 0, 2],
+  [2, 3, 1, 0, 2, 1, 3, 2, 0, 1],
+  [0, 2, 3, 1, 2, 0, 1, 3, 2, 1]
+];
+// mask — какие из 8 «восьмых» слотов звучат; splits — сколько из них дробятся на две 16-е
+const PATTERNS = [
+  { mask: [1, 0, 1, 1, 0, 1, 1, 0] }, { mask: [1, 0, 1, 0, 1, 1, 0, 1] },
+  { mask: [1, 1, 0, 1, 0, 1, 1, 0] }, { mask: [0, 1, 0, 1, 1, 0, 1, 1] },
+  { mask: [1, 1, 0, 1, 1, 0, 1, 1] }, { mask: [1, 1, 1, 0, 1, 1, 0, 1] },
+  { mask: [1, 0, 1, 1, 1, 0, 1, 1] }, { mask: [1, 1, 0, 1, 1, 1, 0, 1] },
+  { mask: [1, 1, 1, 0, 1, 1, 1, 1], splits: 1 }, { mask: [1, 1, 1, 1, 0, 1, 1, 1], splits: 1 },
+  { mask: [1, 1, 1, 1, 1, 0, 1, 1], splits: 1 }, { mask: [1, 1, 1, 1, 1, 1, 0, 1], splits: 1 },
+  { mask: [1, 1, 1, 1, 1, 1, 1, 1], splits: 2 }, { mask: [1, 1, 1, 0, 1, 1, 1, 1], splits: 2 },
+  { mask: [1, 1, 1, 1, 1, 1, 0, 1], splits: 2 }
+];
+const LEVEL_POOL = { 1: [0, 1, 2, 3], 2: [4, 5, 6, 7], 3: [8, 9, 10, 11], 4: [12, 13, 14] };
+const ZEN_SEQ = [1, 2, 2, 3, 3, 4, 4, 4, 3, 3, 4, 4];
+
+function hashSeed(bar, mode) {
+  let x = (Math.imul(bar + 1, 0x9E3779B1) ^ (mode === 'round' ? 0x2027 : 0x7702)) >>> 0;
+  x ^= x >>> 16; x = Math.imul(x, 0x85EBCA6B) >>> 0;
+  x ^= x >>> 13; x = Math.imul(x, 0xC2B2AE35) >>> 0;
+  x ^= x >>> 16;
+  return x >>> 0;
+}
+
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function densityForBar(bar, mode) {
+  if (bar === 0) return 0;
+  if (bar === 1) return 1;
+  if (mode === 'round') {
+    if (bar === 23) return 2;
+    if (bar < 6) return 1;
+    if (bar < 10) return 2;
+    if (bar < 14) return 3;
+    if (bar < 22) return 4;
+    return 3;
+  }
+  return ZEN_SEQ[(bar - 2) % ZEN_SEQ.length];
+}
+
+function makeChartBar(bar, mode, lastLane) {
+  const beatBase = bar * 4;
+  const mk = (off, lane) => ({ beat: beatBase + off, time: (beatBase + off) * BEAT, lane, judged: false });
+  if (bar === 0) {
+    return { events: [mk(2, 1), mk(3, 2)], lastLane: 2 };
+  }
+  if (mode === 'round' && bar === 23) {
+    // финальное восходящее арпеджио перед полуночью
+    return { events: [mk(0, 1), mk(1, 2), mk(2, 3)], lastLane: 3 };
+  }
+  if (bar === 1) {
+    return { events: [mk(0, 0), mk(1, 1), mk(2, 2), mk(3, 3)], lastLane: 3 };
+  }
+
+  const level = densityForBar(bar, mode);
+  const rng = mulberry32(hashSeed(bar, mode));
+  const pool = LEVEL_POOL[level] || LEVEL_POOL[1];
+  const P = PATTERNS[pool[Math.floor(rng() * pool.length)]];
+  const basePattern = LANE_PATTERNS[Math.floor(rng() * LANE_PATTERNS.length)];
+  let lanesSeq = basePattern.slice();
+  if (lastLane != null && lanesSeq[0] === lastLane) lanesSeq = lanesSeq.map(l => 3 - l);
+
+  const splitSlots = [];
+  if (P.splits) {
+    const candidates = [];
+    for (let s = 1; s <= 6; s++) if (P.mask[s]) candidates.push(s);
+    for (let k = 0; k < P.splits && candidates.length; k++) {
+      splitSlots.push(candidates.splice(Math.floor(rng() * candidates.length), 1)[0]);
+    }
+  }
+
+  const events = [];
+  let n = 0, last = lastLane;
+  for (let slot = 0; slot < 8; slot++) {
+    if (!P.mask[slot]) continue;
+    const off = slot * 0.5;
+    const lane = lanesSeq[n % lanesSeq.length]; n++;
+    events.push(mk(off, lane));
+    last = lane;
+    if (splitSlots.indexOf(slot) !== -1) {
+      const secLane = lane === 0 ? 1 : lane === 3 ? 2 : lane + (rng() < 0.5 ? -1 : 1);
+      events.push(mk(off + 0.25, secLane));
+      n++;
+      last = secLane;
+    }
+  }
+  return { events, lastLane: last };
+}
+
+function buildRoundChart() {
+  G.events = [];
+  let last = null;
+  for (let bar = 0; bar < ROUND_BARS; bar++) {
+    const res = makeChartBar(bar, 'round', last);
+    for (const ev of res.events) G.events.push(ev);
+    last = res.lastLane;
+  }
+}
+
+function ensureChartUntil(songT) {
+  if (G.mode !== 'zen') return;
+  const limit = Math.max(0, songT) + TRAVEL + 4;
+  let guard = 0;
+  while (G.zenBar * BAR < limit && guard++ < 4000) {
+    const res = makeChartBar(G.zenBar, 'zen', G.zenLastLane);
+    for (const ev of res.events) G.events.push(ev);
+    G.zenLastLane = res.lastLane;
+    G.zenBar++;
+  }
+}
+
+
+/* ============================================================
+   08. CANVAS ИГРЫ: НОТЫ, ЧАСТИЦЫ, КОЛЬЦА
+   ============================================================ */
+function resizeGameCanvas() {
+  const rect = playfield.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width));
+  const h = Math.max(1, Math.round(rect.height));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+  if (gameCanvas.width !== pw || gameCanvas.height !== ph) {
+    gameCanvas.width = pw; gameCanvas.height = ph;
+  }
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const hitBottom = parseFloat(getComputedStyle(crtScreen).getPropertyValue('--hit-bottom')) || 74;
+  G.view = { w, h, hitY: h - hitBottom, laneW: w / 4, dpr };
+  if (G.state === 'playing') renderGame(G.songT);
+  else clearGameCanvas();
+}
+
+function clearGameCanvas() {
+  if (!G.view.w || !G.view.h) return;
+  gctx.clearRect(0, 0, G.view.w, G.view.h);
+}
+
+function starPath(ctx, outer, inner, points = 5) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = -Math.PI / 2 + i * Math.PI / points;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawNote(x, y, lane, p) {
+  const ctx = gctx;
+  const col = LANE_COLORS[lane];
+  const [r, g, b] = LANE_RGB[lane];
+  const isStar = lane === 0 || lane === 2;
+  const alpha = Math.min(1, 0.38 + p * 1.3);
+  const scale = reduced ? 1 : 1 + 0.07 * Math.sin(clamp(p, 0, 1) * Math.PI);
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // световой шлейф над нотой
+  const trail = ctx.createLinearGradient(0, -62, 0, 8);
+  trail.addColorStop(0, `rgba(${r},${g},${b},0)`);
+  trail.addColorStop(0.65, `rgba(${r},${g},${b},0.13)`);
+  trail.addColorStop(1, `rgba(${r},${g},${b},0.36)`);
+  ctx.fillStyle = trail;
+  ctx.fillRect(-2.4, -62, 4.8, 70);
+
+  ctx.globalAlpha = alpha;
+  ctx.scale(scale, scale);
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 17;
+
+  if (isStar) {
+    starPath(ctx, 15, 6.7, 5);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    starPath(ctx, 7.2, 3.1, 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.arc(-5, -5.5, 1.4, 0, 6.283); ctx.fill();
+  } else {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    for (let a = 0; a < 3; a++) {
+      ctx.save();
+      ctx.rotate(a * Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(-15, 0); ctx.lineTo(15, 0);
+      ctx.moveTo(8, 0); ctx.lineTo(4.4, -3.8);
+      ctx.moveTo(8, 0); ctx.lineTo(4.4, 3.8);
+      ctx.moveTo(-8, 0); ctx.lineTo(-4.4, -3.8);
+      ctx.moveTo(-8, 0); ctx.lineTo(-4.4, 3.8);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 6.283); ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function renderGame(songT) {
+  const { w, h, hitY, laneW } = G.view;
+  if (!w || !h) return;
+  const ctx = gctx;
+  ctx.clearRect(0, 0, w, h);
+  const topY = -30;
+
+  for (const ev of G.events) {
+    if (ev.judged) continue;
+    if (ev.time > songT + TRAVEL) break;
+    if (ev.time < songT - TRAVEL) continue;
+    const p = 1 - (ev.time - songT) / TRAVEL;
+    if (p < 0 || p > 1.12) continue;
+    const x = (ev.lane + 0.5) * laneW;
+    const y = topY + p * (hitY - topY);
+    drawNote(x, y, ev.lane, p);
+  }
+
+  // кольца вспышек
+  for (const b of G.bursts) {
+    const k = b.life / b.max;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, (1 - k) * 0.9);
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = b.w * (1 - k * 0.6);
+    ctx.shadowColor = b.color; ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 8 + 40 * k, 0, 6.283);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // частицы
+  for (const pt of G.particles) {
+    const k = 1 - pt.life / pt.max;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, k);
+    ctx.fillStyle = pt.color;
+    if (pt.square) {
+      ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+      ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
+    } else {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 0.62, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function spawnBurst(x, y, quality, lane) {
+  const col = LANE_COLORS[lane];
+  G.bursts.push({ x, y, life: 0, max: 0.3, color: col, w: quality === 'perfect' ? 3.2 : 2.2 });
+  if (G.bursts.length > 14) G.bursts.splice(0, G.bursts.length - 14);
+  const count = reduced ? 3 : (quality === 'perfect' ? 13 : 8);
+  const palette = quality === 'perfect' ? [col, '#fff7e0', '#fbbf24', '#bae6fd'] : [col, '#fff7e0', '#bae6fd'];
+  for (let i = 0; i < count; i++) {
+    const ang = -Math.PI * rand(0.1, 0.9);
+    const sp = rand(70, quality === 'perfect' ? 300 : 210);
+    G.particles.push({
+      x: x + rand(-9, 9), y: y + rand(-7, 7),
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, grav: 330,
+      life: 0, max: rand(0.42, 0.78),
+      size: quality === 'perfect' ? rand(2.2, 4.6) : rand(1.8, 3.6),
+      color: pick(palette), square: Math.random() < 0.55,
+      rot: Math.random() * 6.283, vr: rand(-8, 8)
+    });
+  }
+  if (G.particles.length > 260) G.particles.splice(0, G.particles.length - 260);
+}
+
+function spawnMissBurst(lane) {
+  const x = (lane + 0.5) * G.view.laneW;
+  const y = G.view.hitY;
+  G.bursts.push({ x, y, life: 0, max: 0.24, color: '#f43f5e', w: 2.2 });
+  const count = reduced ? 2 : 6;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.PI * rand(0.15, 0.85);
+    const sp = rand(40, 115);
+    G.particles.push({
+      x: x + rand(-8, 8), y: y + rand(-4, 4),
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, grav: 440,
+      life: 0, max: rand(0.3, 0.5), size: rand(1.6, 2.8),
+      color: pick(['#f43f5e', '#fda4af', '#fff1f2']), square: true,
+      rot: Math.random() * 6.283, vr: rand(-9, 9)
+    });
+  }
+}
+
+function updateEffects(dt) {
+  for (let i = G.bursts.length - 1; i >= 0; i--) {
+    const b = G.bursts[i];
+    b.life += dt;
+    if (b.life >= b.max) G.bursts.splice(i, 1);
+  }
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const p = G.particles[i];
+    p.life += dt;
+    if (p.life >= p.max || p.y > G.view.h + 30) { G.particles.splice(i, 1); continue; }
+    p.vy += p.grav * dt;
+    p.vx *= (1 - 0.9 * dt);
+    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+  }
+}
+
+
+/* ============================================================
+   09. ИНТЕРФЕЙС: HUD, СУДЬЯ, ПЛЁНКА, ОТКРЫТКА
+   ============================================================ */
+function accuracyLive() {
+  return G.judged ? (G.weighted / G.judged) : 1;
+}
+
+function updateHUD() {
+  statScore.textContent = pad(Math.min(999999, Math.round(G.score)), 6);
+  statCombo.textContent = String(G.combo);
+  comboBox.classList.toggle('is-hot', G.combo >= 10);
+  statAcc.textContent = Math.round(accuracyLive() * 100) + '%';
+}
+
+let judgeTimer = 0;
+function showJudge(kind, main, sub) {
+  clearTimeout(judgeTimer);
+  judgeMain.textContent = main;
+  judgeSub.textContent = sub;
+  judgeEl.classList.remove('is-on', 'is-perfect', 'is-good', 'is-miss');
+  void judgeEl.offsetWidth;
+  judgeEl.classList.add('is-' + kind, 'is-on');
+  judgeTimer = setTimeout(() => judgeEl.classList.remove('is-on'), 640);
+}
+
+const laneTimers = [0, 0, 0, 0];
+function flashLane(lane, kind) {
+  const el = laneHitEls[lane];
+  el.classList.remove('is-perfect', 'is-good', 'is-miss');
+  if (kind !== 'down') {
+    void el.offsetWidth;
+    el.classList.add('is-' + kind);
+    clearTimeout(laneTimers[lane]);
+    laneTimers[lane] = setTimeout(() => el.classList.remove('is-perfect', 'is-good', 'is-miss'), 170);
+  }
+}
+
+let missTimer = 0, shakeTimer = 0;
+function missFeedback(prevCombo) {
+  crtScreen.classList.remove('is-miss');
+  void crtScreen.offsetWidth;
+  crtScreen.classList.add('is-miss');
+  clearTimeout(missTimer);
+  missTimer = setTimeout(() => crtScreen.classList.remove('is-miss'), 210);
+  if (prevCombo >= 3 && !reduced) {
+    crtScreen.classList.remove('is-shake');
+    void crtScreen.offsetWidth;
+    crtScreen.classList.add('is-shake');
+    clearTimeout(shakeTimer);
+    shakeTimer = setTimeout(() => crtScreen.classList.remove('is-shake'), 380);
+  }
+}
+
+function resetCountdown() {
+  G.countIdx = 0;
+  countdown.classList.remove('is-on');
+  countNum.classList.remove('pop');
+  countNum.textContent = '3';
+  countLabel.textContent = 'приготовься';
+}
+
+function updateCountdown(songT) {
+  if (songT < 0) {
+    const idx = clamp(Math.ceil(-songT / BEAT), 1, 4);
+    if (!countdown.classList.contains('is-on')) countdown.classList.add('is-on');
+    if (idx !== G.countIdx) {
+      G.countIdx = idx;
+      countNum.textContent = ({ 4: '3', 3: '2', 2: '1', 1: 'GO!' })[idx];
+      countLabel.textContent = idx === 1 ? 'лови ритм!' : 'приготовься';
+      countNum.classList.remove('pop');
+      void countNum.offsetWidth;
+      countNum.classList.add('pop');
+    }
+  } else if (G.countIdx !== 0) {
+    G.countIdx = 0;
+    countdown.classList.remove('is-on');
+  }
+}
+
+function resetTapePreview(mode) {
+  const isRound = mode === 'round';
+  tapeFill.style.transform = 'scaleX(0)';
+  tapeHead.style.left = '0%';
+  tapeCur.textContent = '0:00';
+  tapeTotal.textContent = isRound ? '1:00' : '∞';
+  tapeMode.textContent = isRound ? 'РАУНД 1 МИН' : 'ДЗЕН ∞';
+  tapeLabel.textContent = 'TRACK 01 · ЗИМНЯЯ СЕССИЯ';
+  tapeTrack.setAttribute('aria-valuenow', '0');
+  tapeTrack.setAttribute('aria-valuetext', isRound ? '0:00 из 1:00' : '0% круга дзен-режима');
+}
+
+function updateTape(songT) {
+  if (G.mode === 'round') {
+    const t = clamp(songT, 0, ROUND_DURATION);
+    const p = t / ROUND_DURATION;
+    tapeFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    tapeHead.style.left = (p * 100).toFixed(2) + '%';
+    const cur = Math.floor(t + 0.0001);
+    const txt = fmtTime(cur);
+    if (tapeCur.textContent !== txt) tapeCur.textContent = txt;
+    tapeTrack.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    tapeTrack.setAttribute('aria-valuetext', txt + ' из 1:00');
+  } else {
+    const tt = Math.max(0, songT);
+    const cycle = Math.floor(tt / ZEN_CYCLE);
+    const p = (tt % ZEN_CYCLE) / ZEN_CYCLE;
+    tapeFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    tapeHead.style.left = (p * 100).toFixed(2) + '%';
+    const cur = Math.floor(tt);
+    const txt = fmtTime(cur);
+    if (tapeCur.textContent !== txt) tapeCur.textContent = txt;
+    const label = 'КАТА ' + pad(cycle + 1) + ' · ЗИМНЯЯ СЕССИЯ';
+    if (tapeLabel.textContent !== label) tapeLabel.textContent = label;
+    tapeTrack.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    tapeTrack.setAttribute('aria-valuetext', 'Круг ' + (cycle + 1) + ', ' + Math.round(p * 100) + '%');
+  }
+}
+
+function tierFromCombo(combo) {
+  let t = 0;
+  for (let i = 0; i < TIER_THRESHOLDS.length; i++) if (combo >= TIER_THRESHOLDS[i]) t = i + 1;
+  return t;
+}
+
+function promoteTreeIfNeeded() {
+  const t = tierFromCombo(G.combo);
+  if (t > G.treeTier) {
+    G.treeTier = t;
+    applyLiveTree(t);
+    if (audio) {
+      flourishUp(t);
+      updateFilter(true);
+      G.nextFilterAt = audio.ctx.currentTime + 0.1;
+    }
+  }
+}
+
+function rankFor(acc, judged) {
+  if (!judged || judged < 6) return RANKS[3];
+  if (acc >= 93 && judged >= 24) return RANKS[0];
+  if (acc >= 82 && judged >= 12) return RANKS[1];
+  if (acc >= 65) return RANKS[2];
+  return RANKS[3];
+}
+
+function fillResultCard(res) {
+  resScore.textContent = fmtScore(res.score);
+  resCombo.textContent = res.maxCombo + '×';
+  resAcc.textContent = Math.round(res.accuracy) + '%';
+  resPerfect.textContent = String(res.perfect);
+  rankEmoji.textContent = res.rank.emoji;
+  rankTitle.textContent = res.rank.title;
+  rankDesc.textContent = res.rank.desc;
+  applyResultTree(res.treeTier);
+  const modeLabel = res.mode === 'round' ? 'Раунд 1 мин' : 'Дзен ∞';
+  resNote.textContent = modeLabel + ' · ' + res.judged + ' ' + plural(res.judged, ['нота', 'ноты', 'нот']) + ' · 96 BPM';
+}
+
+function buildShareText() {
+  const r = G.result;
+  if (!r) return '';
+  const stars = '★'.repeat(r.treeTier) + '☆'.repeat(4 - r.treeTier);
+  return [
+    '🎄 Собери Новый Год 2027 🎄',
+    'Мой результат в ритм-игре:',
+    '⭐ Счёт: ' + fmtScore(r.score),
+    '🔥 Макс. комбо: ' + r.maxCombo + '×',
+    '🎯 Точность: ' + Math.round(r.accuracy) + '%',
+    r.rank.emoji + ' Ранг: ' + r.rank.title,
+    '🎄 Ёлка: ' + r.treeTier + ' из 4 ' + stars,
+    '📼 Режим: ' + (r.mode === 'round' ? 'Раунд 1 мин' : 'Дзен ∞') + ' · 96 BPM',
+    'А ты сможешь собрать Новый Год? ✨'
+  ].join('\n');
+}
+
+
+/* ============================================================
+   10. ИГРОВАЯ ЛОГИКА
+   ============================================================ */
+function clockNow() {
+  return (audio && audio.ctx) ? audio.ctx.currentTime : performance.now() / 1000;
+}
+
+function resetBoardPreview(mode) {
+  G.state = 'idle';
+  G.mode = mode;
+  G.songT = -COUNT_IN;
+  G.score = 0; G.combo = 0; G.maxCombo = 0;
+  G.perfect = 0; G.good = 0; G.miss = 0; G.judged = 0; G.weighted = 0; G.hits = 0;
+  G.treeTier = 0; G.events = []; G.zenBar = 0; G.zenLastLane = null;
+  G.particles.length = 0; G.bursts.length = 0; G.result = null;
+  G.nextFilterAt = 0; G.pruneAt = 0; G.countIdx = 0; G.nextStep = 0;
+  applyLiveTree(0);
+  applyResultTree(0);
+  G.lastWarmth = -1;
+  setWarmth(0);
+  updateHUD();
+  resetCountdown();
+  resetTapePreview(mode);
+  stopBtn.disabled = true;
+  judgeEl.classList.remove('is-on', 'is-perfect', 'is-good', 'is-miss');
+  crtScreen.classList.remove('is-miss', 'is-shake');
+  laneHitEls.forEach(el => el.classList.remove('is-perfect', 'is-good', 'is-miss'));
+  clearGameCanvas();
+}
+
+function startGame(mode) {
+  // Аудио создаётся только здесь — по жесту пользователя (клик «Играть» / «Сыграть ещё»)
+  const a = ensureAudioForGesture();
+  closeModal(startModal);
+  closeModal(resultModal);
+  setAppInert(false);
+
+  G.mode = mode;
+  G.songT = -COUNT_IN;
+  G.score = 0; G.combo = 0; G.maxCombo = 0;
+  G.perfect = 0; G.good = 0; G.miss = 0; G.judged = 0; G.weighted = 0; G.hits = 0;
+  G.treeTier = 0; G.events = []; G.zenBar = 0; G.zenLastLane = null;
+  G.particles.length = 0; G.bursts.length = 0; G.result = null;
+  G.nextFilterAt = 0; G.pruneAt = 0; G.nextStep = 0; G.countIdx = 0;
+  G.lastWarmth = -1;
+  setWarmth(0);
+  applyLiveTree(0);
+  applyResultTree(0);
+  updateHUD();
+  resetCountdown();
+  releaseAllInputs();
+  clearTimeout(missTimer); clearTimeout(shakeTimer);
+  crtScreen.classList.remove('is-miss', 'is-shake');
+  laneHitEls.forEach(el => el.classList.remove('is-perfect', 'is-good', 'is-miss'));
+  judgeEl.classList.remove('is-on', 'is-perfect', 'is-good', 'is-miss');
+
+  resetTapePreview(mode);
+  if (mode === 'zen') tapeLabel.textContent = 'КАТА 01 · ЗИМНЯЯ СЕССИЯ';
+
+  if (mode === 'round') buildRoundChart(); else ensureChartUntil(TRAVEL + 3);
+
+  if (a) {
+    resetMusicBus();
+    G.audioStart = a.ctx.currentTime + COUNT_IN;
+    playTickAt(G.audioStart - COUNT_IN + 0.02, false);
+    playTickAt(G.audioStart - BEAT * 3 + 0.02, false);
+    playTickAt(G.audioStart - BEAT * 2 + 0.02, false);
+    playTickAt(G.audioStart - BEAT + 0.02, true);
+  } else {
+    G.audioStart = performance.now() / 1000 + COUNT_IN;
+  }
+
+  G.state = 'playing';
+  stopBtn.disabled = false;
+  app.classList.add('is-playing');
+  resizeGameCanvas();
+  if (audio) { updateFilter(true); G.nextFilterAt = audio.ctx.currentTime + 0.08; }
+
+  crtScreen.setAttribute('tabindex', '-1');
+  try { crtScreen.focus({ preventScroll: true }); } catch (e) {}
+}
+
+function judgeEvent(ev, diff, songT) {
+  ev.judged = true; ev.judgedAt = songT;
+  const isPerfect = Math.abs(diff) <= PERFECT_WIN;
+  if (isPerfect) G.perfect++; else G.good++;
+  G.combo++;
+  if (G.combo > G.maxCombo) G.maxCombo = G.combo;
+  G.hits++;
+  G.judged++;
+  G.weighted += isPerfect ? 1 : 0.6;
+  const bonus = Math.min(50, G.combo * 2);
+  const pts = (isPerfect ? 300 : 150) + bonus;
+  G.score += pts;
+
+  updateHUD();
+  const x = (ev.lane + 0.5) * G.view.laneW;
+  const quality = isPerfect ? 'perfect' : 'good';
+  spawnBurst(x, G.view.hitY, quality, ev.lane);
+  flashLane(ev.lane, quality);
+  showJudge(quality, isPerfect ? 'PERFECT' : 'GOOD', '+' + pts + ' · серия ' + G.combo);
+  if (audio) hitSound(ev.lane, isPerfect);
+  promoteTreeIfNeeded();
+}
+
+function registerMiss(ev, songT) {
+  if (ev.judged) return;
+  ev.judged = true; ev.judgedAt = songT;
+  const prev = G.combo;
+  G.combo = 0;
+  G.miss++;
+  G.judged++;
+  updateHUD();
+  showJudge('miss', 'MISS', prev > 0 ? 'серия прервана' : 'не в этот раз');
+  spawnMissBurst(ev.lane);
+  flashLane(ev.lane, 'miss');
+  missFeedback(prev);
+  if (audio) {
+    audio.muffleUntil = audio.ctx.currentTime + 0.24;
+    updateFilter(true);
+    G.nextFilterAt = audio.ctx.currentTime + 0.1;
+  }
+}
+
+function handleLanePress(lane) {
+  if (G.state !== 'playing') return;
+  if (audio && audio.ctx.state !== 'running') {
+    try { const p = audio.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  const songT = clockNow() - G.audioStart;
+  if (songT < -GOOD_WIN - 0.06) return;
+  let best = null, bestAbs = Infinity;
+  for (const ev of G.events) {
+    if (ev.judged || ev.lane !== lane) continue;
+    const d = ev.time - songT;
+    if (d > GOOD_WIN) break;
+    if (d < -GOOD_WIN) continue;
+    const ad = Math.abs(d);
+    if (ad < bestAbs) { bestAbs = ad; best = ev; }
+  }
+  if (best) judgeEvent(best, best.time - songT, songT);
+}
+
+function finishGame(reason) {
+  if (G.state !== 'playing') return;
+  G.state = 'result';
+  app.classList.remove('is-playing');
+  stopBtn.disabled = true;
+  countdown.classList.remove('is-on');
+  G.countIdx = 0;
+  releaseAllInputs();
+  clearTimeout(missTimer); clearTimeout(shakeTimer);
+  crtScreen.classList.remove('is-miss', 'is-shake');
+
+  const isNatural = (reason === 'complete');
+  if (audio) {
+    fadeMusicOut();
+    const ctx = audio.ctx, t = ctx.currentTime;
+    try {
+      audio.fanfare.gain.cancelScheduledValues(t);
+      audio.fanfare.gain.setValueAtTime(1, t);
+    } catch (e) {}
+    if (G.mode === 'zen' || isNatural) playFanfare(t + 0.14, false);
+    else playFanfare(t + 0.06, true);
+  }
+
+  if (G.mode === 'round') {
+    G.songT = clamp(G.songT, 0, ROUND_DURATION);
+    if (isNatural) G.songT = ROUND_DURATION;
+    updateTape(G.songT);
+  }
+
+  const acc = G.judged ? (G.weighted / G.judged * 100) : 0;
+  const res = {
+    score: G.score, maxCombo: G.maxCombo, accuracy: acc,
+    rank: rankFor(acc, G.judged), treeTier: G.treeTier,
+    judged: G.judged, perfect: G.perfect, good: G.good, miss: G.miss,
+    mode: G.mode, reason: reason
+  };
+  G.result = res;
+
+  applyLiveTree(G.treeTier);
+  updateWarmth();
+  fillResultCard(res);
+  G.particles.length = 0; G.bursts.length = 0;
+  clearGameCanvas();
+  openModal(resultModal, copyBtn);
+}
+
+function updateGame(ts, dt) {
+  const now = clockNow();
+  const songT = now - G.audioStart;
+  G.songT = songT;
+
+  updateCountdown(songT);
+  scheduleMusic();
+  if (G.mode === 'zen') ensureChartUntil(songT);
+
+  // опоздавшие ноты становятся MISS
+  if (songT > -GOOD_WIN) {
+    for (const ev of G.events) {
+      if (ev.judged) continue;
+      if (ev.time + GOOD_WIN < songT) registerMiss(ev, songT);
+      else if (ev.time - TRAVEL > songT) break;
+    }
+  }
+
+  updateEffects(dt);
+  if (audio && now >= G.nextFilterAt) {
+    updateFilter();
+    G.nextFilterAt = now + 0.1;
+  }
+  updateWarmth();
+  renderGame(songT);
+  updateTape(songT);
+
+  if (G.mode === 'round' && songT >= ROUND_DURATION) {
+    finishGame('complete');
+    return;
+  }
+  if (G.mode === 'zen' && now > G.pruneAt) {
+    G.events = G.events.filter(e => !e.judged || e.time > songT - 3);
+    G.pruneAt = now + 2;
+  }
+}
+
+function frame(ts) {
+  const dt = G.lastFrame ? Math.min(0.05, Math.max(0, (ts - G.lastFrame) / 1000)) : 0;
+  G.lastFrame = ts;
+  if (!reduced) drawBgSnow(dt, ts);
+  if (G.state === 'playing') updateGame(ts, dt);
+  requestAnimationFrame(frame);
+}
+
+
+/* ============================================================
+   11. МОДАЛКИ, ВВОД, КОПИРОВАНИЕ, СТАРТ
+   ============================================================ */
+const heldKeys = new Set();
+const pointerLanes = new Map();
+
+function isAnyModalOpen() {
+  return $$('.modal').some(m => !m.hidden && m.classList.contains('is-open'));
+}
+
+function setAppInert(v) {
+  if (v) app.setAttribute('inert', '');
+  else app.removeAttribute('inert');
+}
+
+function openModal(modal, focusTarget) {
+  if (!modal) return;
+  clearTimeout(modal._hideTimer);
+  modal.hidden = false;
+  if (!modal.classList.contains('is-open')) {
+    void modal.offsetWidth;
+    modal.classList.add('is-open');
+  }
+  setAppInert(true);
+  if (focusTarget) {
+    clearTimeout(modal._focusTimer);
+    let tries = 0;
+    const tryFocus = () => {
+      if (!modal.classList.contains('is-open') || modal.hidden) return;
+      try { focusTarget.focus({ preventScroll: true }); } catch (e) {}
+      // пока идёт переход видимости, фокус может не сработать — пробуем ещё раз
+      if (document.activeElement !== focusTarget && tries++ < 24) {
+        modal._focusTimer = setTimeout(tryFocus, 35);
+      }
+    };
+    modal._focusTimer = setTimeout(tryFocus, 70);
+  }
+}
+
+function closeModal(modal) {
+  if (!modal || modal.hidden) return;
+  modal.classList.remove('is-open');
+  clearTimeout(modal._focusTimer);
+  clearTimeout(modal._hideTimer);
+  modal._hideTimer = setTimeout(() => {
+    if (!modal.classList.contains('is-open')) modal.hidden = true;
+  }, 340);
+  if (!isAnyModalOpen()) setAppInert(false);
+}
+
+function laneIsHeld(lane) {
+  for (const code of heldKeys) if (KEY_LANES[code] === lane) return true;
+  for (const p of pointerLanes.values()) if (p.lane === lane) return true;
+  return false;
+}
+
+function refreshLane(lane) {
+  laneEls[lane].classList.toggle('is-down', laneIsHeld(lane));
+}
+
+function releaseAllInputs() {
+  heldKeys.clear();
+  pointerLanes.clear();
+  laneEls.forEach(l => l.classList.remove('is-down'));
+}
+
+function selectMode(mode) {
+  if (mode !== 'round' && mode !== 'zen') return;
+  G.selectedMode = mode;
+  modeBtns.forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  if (G.state === 'idle') resetTapePreview(mode);
+}
+
+function goToStart() {
+  closeModal(resultModal);
+  resetBoardPreview(G.selectedMode);
+  openModal(startModal, playBtn);
+}
+
+async function copyShare() {
+  const text = buildShareText();
+  if (!text) return;
+  let ok = false;
+  if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+  }
+  showToast(
+    ok ? 'Рекорд скопирован — отправляй в чат! 🎄' : 'Не удалось скопировать 😔 Попробуй ещё раз или сделай скриншот.',
+    ok ? '✓' : '!'
+  );
+}
+
+/* ---------- ввод ---------- */
+function onKeyDown(e) {
+  if (e.code === 'Escape' && G.state === 'result') {
+    e.preventDefault();
+    goToStart();
+    return;
+  }
+  const lane = KEY_LANES[e.code];
+  if (lane === undefined || G.state !== 'playing') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  heldKeys.add(e.code);
+  refreshLane(lane);
+  handleLanePress(lane);
+}
+
+function onKeyUp(e) {
+  const lane = KEY_LANES[e.code];
+  if (lane === undefined) return;
+  heldKeys.delete(e.code);
+  refreshLane(lane);
+  if (G.state === 'playing') e.preventDefault();
+}
+
+function onPointerDown(e) {
+  if (G.state !== 'playing') return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const laneEl = e.target && e.target.closest ? e.target.closest('.lane') : null;
+  if (!laneEl) return;
+  e.preventDefault();
+  const lane = Number(laneEl.dataset.lane);
+  pointerLanes.set(e.pointerId, { lane });
+  refreshLane(lane);
+  handleLanePress(lane);
+}
+
+function releasePointer(e) {
+  const p = pointerLanes.get(e.pointerId);
+  if (!p) return;
+  pointerLanes.delete(e.pointerId);
+  refreshLane(p.lane);
+}
+
+function onResize() {
+  resizeBgSnow();
+  resizeGameCanvas();
+}
+
+function init() {
+  treeEl.innerHTML = treeTpl.innerHTML;
+  resultTree.innerHTML = treeTpl.innerHTML.replace(/tg-/g, 'rg-');
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('pointerdown', onPointerDown, { passive: false });
+  window.addEventListener('pointerup', releasePointer);
+  window.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('blur', releaseAllInputs);
+  window.addEventListener('resize', onResize);
+  playfield.addEventListener('contextmenu', e => e.preventDefault());
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && G.state === 'playing') finishGame('stopped');
+  });
+
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => resizeGameCanvas());
+    ro.observe(playfield);
+  }
+
+  stopBtn.addEventListener('click', () => finishGame('stopped'));
+  playBtn.addEventListener('click', () => startGame(G.selectedMode));
+  againBtn.addEventListener('click', () => startGame(G.mode));
+  changeModeBtn.addEventListener('click', goToStart);
+  copyBtn.addEventListener('click', copyShare);
+  soundBtn.addEventListener('click', () => setMuted(!muted));
+
+  modeBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => selectMode(btn.dataset.mode));
+    btn.addEventListener('keydown', e => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+      e.preventDefault();
+      const next = modeBtns[(idx + 1) % modeBtns.length];
+      selectMode(next.dataset.mode);
+      next.focus();
+    });
+  });
+
+  selectMode('round');
+  resetBoardPreview('round');
+  startModal.hidden = false;
+  startModal.classList.add('is-open');
+  openModal(startModal, playBtn);
+
+  resizeBgSnow();
+  resizeGameCanvas();
+  requestAnimationFrame(frame);
+}
+
+/* Небольшой отладочный интерфейс (не влияет на игру) */
+try {
+  Object.defineProperty(window, '__ny27', {
+    value: { G, startGame, finishGame, handleLanePress, clockNow, buildShareText, selectMode, resetBoardPreview },
+    configurable: true
+  });
+} catch (e) {}
+
+init();
+})();
+
+</script>
+</body>
+</html>
