@@ -419,7 +419,12 @@ html.is-booting,html.is-booting body{overflow:hidden!important}
     inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(2,5,16,.55),inset 3px 0 0 rgba(255,255,255,.05),inset -3px 0 0 rgba(0,0,0,.3),
     0 46px 70px -30px rgba(0,0,0,.95),0 0 90px -34px rgba(125,211,252,.45),0 0 130px -50px rgba(251,191,36,.3);
   transform:rotate(1.3deg);
+  transition:transform .28s var(--ease-back),box-shadow .3s ease;
 }
+.crt-link{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.crt-link:hover .crt{transform:rotate(0) scale(1.015)}
+.crt-link:active .crt{transform:rotate(0) scale(.99)}
+.crt-link:focus-visible{outline:2px solid var(--amber);outline-offset:6px;border-radius:32px}
 .crt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 7px 10px}
 .crt-brand{font-family:var(--font-pixel);font-size:7px;letter-spacing:.05em;color:rgba(209,226,250,.62);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .crt-vents{display:flex;gap:3px}
@@ -482,6 +487,14 @@ html.is-booting,html.is-booting body{overflow:hidden!important}
 @keyframes starBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(18deg)}}
 .crt-caption{position:absolute;right:10px;bottom:-2px;font-family:var(--font-term);font-size:17px;line-height:1;color:#7e91b7;letter-spacing:.03em;transform:rotate(-1deg)}
 .crt-caption b{color:#b7c7e3;font-weight:400}
+.crt-play-prompt{
+  position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);
+  width:max-content;max-width:calc(100% - 24px);padding:9px 13px;border:1px solid rgba(251,191,36,.52);border-radius:8px;
+  background:rgba(5,10,26,.82);box-shadow:0 6px 24px rgba(0,0,0,.42),0 0 22px -8px rgba(251,191,36,.72);
+  color:#fff1b8;font-family:var(--font-pixel);font-size:clamp(6px,.72vw,8px);line-height:1.9;letter-spacing:.04em;
+  text-align:center;text-transform:uppercase;text-shadow:0 1px 5px rgba(0,0,0,.8);pointer-events:none;
+}
+.crt-play-prompt b{color:var(--amber);margin-right:4px}
 </style>
 <style>
 /* ============ 06. ОБЩИЕ ЗАГОЛОВКИ СЕКЦИЙ ============ */
@@ -504,17 +517,6 @@ html.is-booting,html.is-booting body{overflow:hidden!important}
   color:rgba(125,211,252,.045);-webkit-text-stroke:1px rgba(125,211,252,.1);
 }
 .reveal-up{will-change:transform,opacity}
-.game-section{
-  z-index:2;isolation:isolate;
-  background:
-    radial-gradient(ellipse 62% 48% at 50% 42%,rgba(45,92,168,.22),transparent 72%),
-    linear-gradient(180deg,#090e22,#070b1a);
-}
-.game-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px 48px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,38px);position:relative;z-index:2}
-.game-head>div{min-width:0}
-.game-head .section-lead{padding-bottom:7px;flex:0 1 400px}
-.game-frame{width:100%;overflow:hidden;border:1px solid rgba(125,211,252,.2);border-radius:18px;background:#090d1f;box-shadow:0 32px 70px -34px rgba(0,0,0,.9),0 0 52px -28px rgba(125,211,252,.36)}
-.game-frame iframe{display:block;width:100%;height:clamp(700px,100svh,960px);border:0;background:#090d1f}
 
 /* ============ 07. СЦЕНА 02 — ПЛЁНКА ============ */
 .mood{
@@ -901,8 +903,6 @@ html.has-motion .gift-scroll-cue{display:flex}
   .site-nav{display:none}
   .mood-head{align-items:flex-start;flex-direction:column;gap:18px}
   .mood-head .section-lead{padding-bottom:0;max-width:520px;flex:0 0 auto}
-  .game-head{align-items:flex-start;flex-direction:column;gap:18px}
-  .game-head .section-lead{padding-bottom:0;max-width:560px;flex:0 0 auto}
   .film-stage{display:flex;flex-direction:column;align-items:center;gap:40px;height:auto;padding:34px 0 10px;margin-top:22px}
   .polaroid-slot{position:relative;left:auto!important;top:auto!important;width:min(80vw,308px)}
   .slot-1{align-self:flex-start;margin-left:4%;transform:rotate(-2.8deg)}
@@ -1139,8 +1139,7 @@ html.has-motion .gift-scroll-cue{display:flex}
   <nav class="site-nav" aria-label="Сцены поздравления">
     <a href="#mood" data-nav="mood"><span>02</span>Настроение</a>
     <a href="#gift" data-nav="gift"><span>03</span>Подарок</a>
-    <a href="#game" data-nav="game"><span>04</span>Игра</a>
-    <a href="#finale" data-nav="finale"><span>05</span>Слово</a>
+    <a href="#finale" data-nav="finale"><span>04</span>Слово</a>
   </nav>
   <button class="sound-btn" id="soundToggle" type="button" aria-pressed="false" aria-label="Включить фоновую атмосферу">
     <span class="sound-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -1229,6 +1228,7 @@ html.has-motion .gift-scroll-cue{display:flex}
 
     <div class="hero-visual" aria-label="Ретро-телевизор с зимним пейзажем">
       <div class="crt-wrap" id="crtWrap">
+        <a class="crt-link" href="game/index.html" target="_blank" rel="noopener noreferrer" aria-label="Нажми на телевизор, чтобы открыть новогоднюю игру в новой вкладке">
         <div class="crt">
           <div class="crt-top">
             <span class="crt-brand">SIGNAL—27</span>
@@ -1455,6 +1455,7 @@ html.has-motion .gift-scroll-cue{display:flex}
             <div class="crt-tc" aria-hidden="true">23:59:59</div>
             <div class="crt-rec" aria-hidden="true"><i></i> ЗАПИСЬ</div>
             <div class="crt-ch" aria-hidden="true">CH 27</div>
+            <span class="crt-play-prompt" aria-hidden="true"><b>▶</b> нажми для игры</span>
           </div>
           <div class="crt-bottom" aria-hidden="true">
             <span class="crt-knobs"><span></span><span></span></span>
@@ -1464,6 +1465,7 @@ html.has-motion .gift-scroll-cue{display:flex}
           </div>
           <div class="crt-feet" aria-hidden="true"><i></i><i></i></div>
         </div>
+        </a>
         <div class="polaroid-tag" aria-hidden="true">
           <span>кадр № 001 · плёнка 400</span>
           <b>сохранить этот вечер</b>
@@ -1480,7 +1482,7 @@ html.has-motion .gift-scroll-cue{display:flex}
 
   <div class="hero-foot" aria-hidden="true">
     <span class="scroll-cue">листай вниз <i></i></span>
-    <span class="hero-count"><b>01</b> / 05 · вход в 2027</span>
+    <span class="hero-count"><b>01</b> / 04 · вход в 2027</span>
   </div>
   <noscript><p class="noscript container">Таймер и интерактивные сцены требуют JavaScript. Но главное остаётся неизменным: с Новым 2027 годом!</p></noscript>
 </section>
@@ -1777,22 +1779,7 @@ html.has-motion .gift-scroll-cue{display:flex}
     <div class="gift-flash" id="giftFlash" aria-hidden="true"></div>
   </div>
 </section>
-<!-- ============ СЦЕНА 04: РИТМ-ИГРА ============ -->
-<section class="game-section section" id="game" aria-labelledby="gameTitle">
-  <div class="container">
-    <header class="game-head">
-      <div>
-        <p class="eyebrow"><span class="eyebrow-mark"></span>04 / новогодний бит</p>
-        <h2 class="section-title" id="gameTitle">Поймай <em>ритм праздника</em></h2>
-      </div>
-      <p class="section-lead">Лови звёздочки в такт, собирай комбо и зажигай ёлку. Играй клавишами D, F, J, K, стрелками или касанием дорожек.</p>
-    </header>
-    <div class="game-frame">
-      <iframe src="game/index.html" title="Новогодняя ритм-игра «Собери Новый Год 2027»" loading="lazy" allow="autoplay"></iframe>
-    </div>
-  </div>
-</section>
-<!-- ============ СЦЕНА 05: ФИНАЛ ============ -->
+<!-- ============ СЦЕНА 04: ФИНАЛ ============ -->
 <section class="finale" id="finale" aria-labelledby="finaleTitle">
   <svg class="finale-fireworks" viewBox="0 0 600 420" fill="none" aria-hidden="true" focusable="false">
     <g class="burst amber" transform="translate(352 118)" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
@@ -1825,7 +1812,7 @@ html.has-motion .gift-scroll-cue{display:flex}
   <span class="finale-ghost" id="finaleGhost" aria-hidden="true">2027</span>
 
   <div class="container finale-container">
-    <p class="eyebrow reveal-up"><span class="eyebrow-mark"></span>05 / главное сообщение</p>
+    <p class="eyebrow reveal-up"><span class="eyebrow-mark"></span>04 / главное сообщение</p>
 
     <article class="letter reveal-up" id="letter" aria-labelledby="finaleTitle">
       <div class="letter-top" aria-hidden="true">
@@ -1872,7 +1859,7 @@ html.has-motion .gift-scroll-cue{display:flex}
 
     <footer class="site-footer">
       <span>© 2027 · от Ильи, с теплом <span class="foot-heart">♥</span> и парой снежинок</span>
-      <span class="footer-mid">01 — 05 · конец передачи</span>
+      <span class="footer-mid">01 — 04 · конец передачи</span>
       <span>NY—OS 2027 · signal ok</span>
     </footer>
   </div>
@@ -2252,7 +2239,7 @@ html.has-motion .gift-scroll-cue{display:flex}
   var navLinks = $$('.site-nav a');
 
   function refreshSectionTops(){
-    app.sectionTops = ['hero', 'mood', 'gift', 'game', 'finale'].map(function(id){
+    app.sectionTops = ['hero', 'mood', 'gift', 'finale'].map(function(id){
       var el = document.getElementById(id);
       return el ? { id: id, top: el.offsetTop } : null;
     }).filter(Boolean);
